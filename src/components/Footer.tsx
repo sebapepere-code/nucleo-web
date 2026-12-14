@@ -54,7 +54,7 @@ export default function Footer() {
             <p style={{ color: "#fff", fontWeight: 600, fontSize: 14, marginBottom: 16 }}>Contacto</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <a
-                href="https://wa.me/TUNUMERO"
+                href="https://wa.link/z137l0"
                 style={{ color: "#a1a1aa", fontSize: 14, textDecoration: "none", transition: "color 0.2s ease" }}
                 onMouseEnter={(e) => { (e.target as HTMLElement).style.color = "#3b82f6"; }}
                 onMouseLeave={(e) => { (e.target as HTMLElement).style.color = "#a1a1aa"; }}
