@@ -21,7 +21,7 @@ function ScrollToTop() {
 function CategoriaWrapper() {
   const { categoria } = useParams<{ categoria: string }>();
   const nueva = categoria ? CATEGORIAS_ANTERIORES[categoria] : undefined;
-  if (nueva) return <Navigate to={`/portafolio/${nueva}`} replace />;
+  if (nueva !== undefined) return <Navigate to={nueva ? `/portafolio/${nueva}` : "/portafolio"} replace />;
   return <CategoriaPortafolio categoria={categoria ?? ""} />;
 }
 

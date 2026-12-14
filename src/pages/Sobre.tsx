@@ -260,8 +260,8 @@ function SobreMiSection() {
   }, []);
 
   const stats = [
-    { num: "+35", label: "páginas realizadas" },
-    { num: "+1", label: "año y medio en diseño web" },
+    { num: "+130", label: "páginas realizadas" },
+    { num: "+2", label: "años de experiencia en diseño web" },
     { num: "Gino", label: "formación avanzada en diseño web" },
   ];
 

@@ -1,23 +1,23 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 
 /* ============================================================
    Carousel — real images with browser frame
    ============================================================ */
 const CAROUSEL_LEFT = [
-  "/portafolio/carrusel/yeni-inspira.png",
-  "/portafolio/carrusel/starbucks.png",
-  "/portafolio/carrusel/kin-editor.png",
-  "/portafolio/carrusel/gran-malo.png",
-  "/portafolio/carrusel/inmobiliaria.png",
+  "/portafolio/clientes/yeni-inspira.webp",
+  "/portafolio/proyectos-propios/starbucks.webp",
+  "/portafolio/clientes/kin-editor.webp",
+  "/portafolio/proyectos-propios/volkswagen.webp",
+  "/portafolio/clientes/inmobiliaria.webp",
 ];
 
 const CAROUSEL_RIGHT = [
-  "/portafolio/carrusel/grecco-editor.png",
-  "/portafolio/carrusel/robot.png",
-  "/portafolio/carrusel/spreen-giga.png",
-  "/portafolio/carrusel/cremoso.png",
+  "/portafolio/clientes/pg-perfumes.webp",
+  "/portafolio/proyectos-propios/monster.webp",
+  "/portafolio/proyectos-propios/spreen-giga.webp",
+  "/portafolio/proyectos-propios/doritos.webp",
 ];
 
 function ImageCard({ src, showDots = false }: { src: string; showDots?: boolean }) {
@@ -154,7 +154,7 @@ function HeroPortafolio() {
             lineHeight: 1.7,
             marginBottom: 32,
           }}>
-            Acá podés ver algunos de los proyectos que diseñé, cada uno con una idea, una estrategia y un objetivo claro.
+            Hice más de 130 páginas web. Acá reuní las mejores, desde proyectos de clientes hasta proyectos propios.
           </p>
 
           <div className="hero-animate-btn" style={{ display: "flex", justifyContent: isMobile ? "center" : "flex-start" }}>
@@ -207,44 +207,55 @@ function HeroPortafolio() {
 /* ============================================================
    Categorias Section — cinematic cover cards
    ============================================================ */
-const CATEGORIAS = [
+interface Categoria {
+  label: string;
+  caption: string;
+  to: string;
+  cover: string;
+  /** No se muestra en la web. Para restaurarla, borrar esta línea y la de CATEGORIAS_ANTERIORES. */
+  oculta?: boolean;
+}
+
+const CATEGORIAS: Categoria[] = [
   {
     label: "Páginas de clientes",
     caption: "Webs para negocios reales",
     to: "/portafolio/clientes",
-    cover: "/portafolio/portadas-categorias/institucionales.png",
+    cover: "/portafolio/clientes/inmobiliaria.webp",
   },
   {
     label: "Propuestas",
     caption: "Webs diseñadas para perfiles reales",
     to: "/portafolio/propuestas",
-    cover: "/portafolio/portadas-categorias/propuestas.png",
+    cover: "/portafolio/propuestas/ari-marasco/portada.webp",
   },
   {
     label: "Proyectos propios",
     caption: "Ideas propias llevadas a la web",
     to: "/portafolio/proyectos-propios",
-    cover: "/portafolio/portadas-categorias/proyectos-propios.png",
+    cover: "/portafolio/proyectos-propios/volkswagen.webp",
   },
   {
     label: "Otros",
     caption: "Exploraciones de diseño",
     to: "/portafolio/otros",
     cover: "/portafolio/proyectos-propios/laptop-nexus.png",
+    oculta: true,
   },
 ];
 
-/** Slugs de las categorías anteriores, para que los enlaces viejos no queden rotos. */
+/** Slugs de las categorías anteriores u ocultas, para que los enlaces viejos no queden rotos. Vacío = portafolio. */
 export const CATEGORIAS_ANTERIORES: Record<string, string> = {
   institucionales: "clientes",
   "landing-pages": "clientes",
+  otros: "",
 };
 
 function CategoriaCard({
   categoria,
   isMobile,
 }: {
-  categoria: (typeof CATEGORIAS)[number];
+  categoria: Categoria;
   isMobile: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
@@ -379,7 +390,7 @@ function CategoriasSection() {
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768);
+    const check = () => setIsMobile(window.innerWidth < 1024);
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
@@ -423,16 +434,19 @@ function CategoriasSection() {
           textAlign: "center",
           maxWidth: 560,
           margin: "0 auto 56px",
+          textWrap: "balance",
         }}>
-          Cuatro formas de trabajo, cada una con su propio objetivo. Entrá a la que quieras ver.
+          Tres formas de trabajo, cada una con su propio objetivo. Entrá a la que quieras ver.
         </p>
 
         <div style={{
           display: "grid",
-          gridTemplateColumns: isMobile ? "1fr" : "repeat(2, 1fr)",
-          gap: isMobile ? 40 : 48,
+          gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)",
+          gap: isMobile ? 40 : 32,
+          maxWidth: isMobile ? 620 : undefined,
+          margin: "0 auto",
         }}>
-          {CATEGORIAS.map((cat, i) => (
+          {CATEGORIAS.filter((cat) => !cat.oculta).map((cat, i) => (
             <div key={cat.to} className={`animate-on-scroll delay-${Math.min(i, 3)}`}>
               <CategoriaCard categoria={cat} isMobile={isMobile} />
             </div>
@@ -465,27 +479,59 @@ interface Project {
   comingSoon?: boolean;
   /** Web en actualización: muestra un aviso en lugar de abrir el enlace. Para restaurarla, borrar esta línea del proyecto. */
   enActualizacion?: boolean;
+  /** No se muestra en la web, pero queda guardado. Para restaurarlo, borrar esta línea del proyecto. */
+  oculto?: boolean;
 }
 
 const PROJECTS: Record<string, Project[]> = {
   clientes: [
-    { title: "Yeni Inspira", img: "/portafolio/clientes/yeni-inspira.png", link: "https://www.yeninspira.com/" },
-    { title: "KIN, editor de video", img: "/portafolio/clientes/kin-editor.png", link: "https://kin-editor-landing.vercel.app/" },
-    { title: "Gimnasio Esparta", img: "/portafolio/clientes/gimnasio-esparta.png", link: "https://gimnasio-esparta.vercel.app/" },
-    { title: "Inmobiliaria", img: "/portafolio/institucionales/inmobiliaria.png", link: "https://real-estate-design.replit.app/", enActualizacion: true },
-    { title: "Neumáticos", img: "/portafolio/institucionales/neumaticos.png", link: "https://vite-deploy-helper.replit.app/" },
-    { title: "Perfumes árabes", img: "/portafolio/institucionales/perfumes-arabes.png", link: "https://perfumes-arabes-kohl.vercel.app/" },
-    { title: "Barbería", img: "/portafolio/landing-pages/barberia.png", link: "https://asset-organizer-sebapepere.replit.app/", enActualizacion: true },
+    { title: "Inmobiliaria", img: "/portafolio/clientes/inmobiliaria.webp", link: "https://raz-group-bienes-raices.vercel.app/" },
+    { title: "Yeni Inspira", img: "/portafolio/clientes/yeni-inspira.webp", link: "https://www.yeninspira.com/" },
+    { title: "PG Perfumes", img: "/portafolio/clientes/pg-perfumes.webp", link: "https://pg-perfumes-web.vercel.app/" },
+    { title: "KIN, editor de video", img: "/portafolio/clientes/kin-editor.webp", link: "https://kin-editor-landing.vercel.app/" },
+    { title: "Alquimia", img: "/portafolio/clientes/alquimia.webp", link: "https://alquimia-beta.vercel.app/" },
+    { title: "SK001", img: "/portafolio/clientes/sk001.webp", link: "https://sk001-web.vercel.app/" },
+    { title: "Gimnasio Esparta", img: "/portafolio/clientes/gimnasio-esparta.webp", link: "https://gimnasio-esparta.vercel.app/" },
+    { title: "Neumáticos", img: "/portafolio/clientes/neumaticos.webp", link: "https://neumaticos-bigbang.vercel.app/" },
+    { title: "Perfumes árabes", img: "/portafolio/clientes/perfumes-arabes.webp", link: "https://perfumes-arabes-kohl.vercel.app/" },
+    { title: "Barbería", img: "/portafolio/landing-pages/barberia.png", link: "https://asset-organizer-sebapepere.replit.app/", oculto: true },
   ],
   "proyectos-propios": [
-    { title: "Spreen x GIGA", img: "/portafolio/proyectos-propios/spreen-giga.png", link: "https://giga-landing-mocha.vercel.app/" },
-    { title: "Luisito Comunica x Gran Malo", img: "/portafolio/proyectos-propios/gran-malo.png", link: "https://gran-malo-web.vercel.app/" },
-    { title: "Fede Vigevani x Cremoso", img: "/portafolio/proyectos-propios/cremoso.png", link: "https://cremoso-web.vercel.app/" },
-    { title: "Jordi x INVICTO", img: "/portafolio/proyectos-propios/invicto.png", link: "https://jordi-segues-landing.vercel.app/" },
-    { title: "Dan Fuentes", img: "/portafolio/proyectos-propios/dan-fuentes.png", link: "https://compound-club-landing.vercel.app/" },
-    { title: "Claude", img: "/portafolio/proyectos-propios/claude.png", link: "https://pagina-seguidores-claude-3d.vercel.app/" },
-    { title: "Starbucks", img: "/portafolio/proyectos-propios/starbucks.png", link: "https://starbuks-psi.vercel.app/", desktopOnly: true },
-    { title: "JBL", img: "/portafolio/proyectos-propios/jbl.png", link: "https://vt.tiktok.com/ZSQwRdbAM/", desktopOnly: true },
+    { title: "Volkswagen", img: "/portafolio/proyectos-propios/volkswagen.webp", link: "https://volkswagen-uy-web.vercel.app/" },
+    { title: "Monster Energy", img: "/portafolio/proyectos-propios/monster.webp", link: "https://monster-energy-web-eta.vercel.app/" },
+    { title: "Doritos", img: "/portafolio/proyectos-propios/doritos.webp", link: "https://doritos-web.vercel.app/" },
+    { title: "Spreen x GIGA", img: "/portafolio/proyectos-propios/spreen-giga.webp", link: "https://giga-landing-mocha.vercel.app/" },
+    { title: "JBL", img: "/portafolio/proyectos-propios/jbl.webp", link: "https://jbl-uruguay-web.vercel.app/" },
+    { title: "Ford", img: "/portafolio/proyectos-propios/ford.webp", link: "https://ford-uruguay-web.vercel.app/" },
+    { title: "Pringles", img: "/portafolio/proyectos-propios/pringles.webp", link: "https://pringles-web.vercel.app/" },
+    { title: "Nutella", img: "/portafolio/proyectos-propios/nutella.webp", link: "https://nutella-web.vercel.app/" },
+    { title: "Coca-Cola", img: "/portafolio/proyectos-propios/coca-cola.webp", link: "https://coca-cola-uy-web.vercel.app/" },
+    { title: "McDonald's", img: "/portafolio/proyectos-propios/mcdonalds.webp", link: "https://mcdonalds-uy-web.vercel.app/" },
+    { title: "Red Bull", img: "/portafolio/proyectos-propios/red-bull.webp", link: "https://redbull-web-omega.vercel.app/" },
+    { title: "Messi x MÁS+", img: "/portafolio/proyectos-propios/mas-by-messi.webp", link: "https://mas-by-messi-web.vercel.app/" },
+    { title: "Nike Jordan", img: "/portafolio/proyectos-propios/nike-jordan.webp", link: "https://nike-jordan-web.vercel.app/" },
+    { title: "PUMA", img: "/portafolio/proyectos-propios/puma.webp", link: "https://puma-uy-web.vercel.app/" },
+    { title: "BMW", img: "/portafolio/proyectos-propios/bmw.webp", link: "https://bmw-uruguay-web.vercel.app/" },
+    { title: "Rolex", img: "/portafolio/proyectos-propios/rolex.webp", link: "https://rolex-web-seven.vercel.app/" },
+    { title: "Milka", img: "/portafolio/proyectos-propios/milka.webp", link: "https://milka-web.vercel.app/" },
+    { title: "Lay's", img: "/portafolio/proyectos-propios/lays.webp", link: "https://lays-web.vercel.app/" },
+    { title: "Gymshark", img: "/portafolio/proyectos-propios/gymshark.webp", link: "https://gymshark-web.vercel.app/" },
+    { title: "CR7 Underwear", img: "/portafolio/proyectos-propios/cr7-underwear.webp", link: "https://cr7-underwear-web.vercel.app/" },
+    { title: "Subway", img: "/portafolio/proyectos-propios/subway.webp", link: "https://subway-uy-web.vercel.app/" },
+    { title: "JuegaGermán", img: "/portafolio/proyectos-propios/juegagerman.webp", link: "https://juegagerman-web.vercel.app/" },
+    { title: "Luisito Comunica x Gran Malo", img: "/portafolio/proyectos-propios/gran-malo.webp", link: "https://gran-malo-web.vercel.app/" },
+    { title: "Fede Vigevani x Cremoso", img: "/portafolio/proyectos-propios/cremoso.webp", link: "https://cremoso-web.vercel.app/" },
+    { title: "El Xokas x Knoweats", img: "/portafolio/proyectos-propios/knoweats.webp", link: "https://knoweats-web.vercel.app/" },
+    { title: "AuronPlay x AuronHouse", img: "/portafolio/proyectos-propios/auronhouse.webp", link: "https://auronhouse-web.vercel.app/" },
+    { title: "Robleis x RBLS", img: "/portafolio/proyectos-propios/rbls.webp", link: "https://rbls-web.vercel.app/" },
+    { title: "DJMaRiiO, perfume", img: "/portafolio/proyectos-propios/djmariio.webp", link: "https://djmariio-web.vercel.app/" },
+    { title: "David y Raquel x DeCita", img: "/portafolio/proyectos-propios/decita.webp", link: "https://juegodecita-web.vercel.app/" },
+    { title: "AdeS", img: "/portafolio/proyectos-propios/ades.webp", link: "https://ades-web.vercel.app/" },
+    { title: "Garoto", img: "/portafolio/proyectos-propios/garoto.webp", link: "https://garoto-web.vercel.app/" },
+    { title: "Starbucks", img: "/portafolio/proyectos-propios/starbucks.webp", link: "https://starbuks-psi.vercel.app/", desktopOnly: true },
+    { title: "Jordi x INVICTO", img: "/portafolio/proyectos-propios/invicto.webp", link: "https://jordi-segues-landing.vercel.app/" },
+    { title: "Dan Fuentes", img: "/portafolio/proyectos-propios/dan-fuentes.webp", link: "https://compound-club-landing.vercel.app/" },
+    { title: "Claude", img: "/portafolio/proyectos-propios/claude.webp", link: "https://pagina-seguidores-claude-3d.vercel.app/" },
   ],
   otros: [
     { title: "Clínica dental", img: "/portafolio/landing-pages/clinica-dental.png", link: "https://clinic-landing-page-sebapepere.replit.app/" },
@@ -548,6 +594,360 @@ interface Propuesta {
 
 const PROPUESTAS: Propuesta[] = [
   {
+    slug: "luciernagas-studio",
+    nombre: "Luciérnagas Studio",
+    rubro: "Estudio de branding",
+    handle: "@luciernagasdym",
+    instagram: "https://www.instagram.com/luciernagasdym/",
+    web: "https://luciernagas-landing.vercel.app/",
+    perfilRatio: "1184 / 551",
+    resumen: "Una noche azul y amarilla donde cada marca que crearon se enciende con su propio universo de color.",
+    bloques: [
+      {
+        titulo: "El análisis",
+        texto: "Antes de diseñar la web, analicé los servicios del estudio (naming, branding, packaging, papelería y redes), los proyectos que tienen publicados, los mensajes de sus clientes y a quién le hablan: emprendedores y negocios que quieren crecer y todavía no tienen una marca ordenada.",
+      },
+      {
+        titulo: "La conclusión",
+        texto: "El trabajo ya era muy bueno, pero en Instagram aparecía suelto: las marcas por un lado, los mensajes de los clientes por otro y los servicios en destacados. Lo que hacía falta era reunirlo en un solo recorrido, para que el emprendedor llegue a la asesoría gratis ya confiando en ellas.",
+      },
+      {
+        titulo: "La estructura",
+        texto: "Por eso ordené la página de esta manera:",
+        pasos: [
+          "Un video de presentación que deja claro qué hacen y para quién",
+          "Las marcas que ya crearon: al elegir una, la página cambia a su universo de color",
+          "Los mensajes de sus clientes, cada uno con su captura original",
+          "Los servicios en carpetas y el proceso de trabajo en cuatro pasos",
+          "Preguntas frecuentes y la asesoría gratis por WhatsApp",
+        ],
+      },
+      {
+        titulo: "El diseño",
+        texto: "El concepto sale de su propio nombre: la luciérnaga es la luz que hace que una marca se vea. Usé un azul noche con su amarillo, pequeñas luces en el fondo y las carpetas y texturas de papel que ya aparecen en sus historias.",
+      },
+    ],
+  },
+  {
+    slug: "ari-marasco",
+    nombre: "Ari Marasco",
+    rubro: "Masterclasses para diseñadores gráficos",
+    handle: "@arimarascodg",
+    instagram: "https://www.instagram.com/arimarascodg/",
+    web: "https://arimarascodg-landing.vercel.app/",
+    perfilRatio: "1184 / 551",
+    resumen: "El portfolio es el pendiente eterno de todo diseñador. Esta página lo tacha de la lista.",
+    bloques: [
+      {
+        titulo: "El análisis",
+        texto: "Analicé su perfil, sus dos masterclasses (portfolio y reels), los casos de sus alumnos, sus proyectos de Behance y, sobre todo, a su público: diseñadores que ya saben diseñar pero no consiguen clientes, con el portfolio desactualizado y miedo a mostrarse en cámara.",
+      },
+      {
+        titulo: "La conclusión",
+        texto: "La prueba más fuerte no era una frase, sino un cambio que se puede ver: el portfolio de Giuli antes de la masterclass y cinco días después. Por eso decidí mostrar ese caso antes de hablar de precios.",
+      },
+      {
+        titulo: "La estructura",
+        texto: "El recorrido quedó así:",
+        pasos: [
+          "Una promesa clara y el video de ventas, con acceso directo a la masterclass",
+          "El caso de Giuli, con un interruptor para ver el antes y el después",
+          "Las dos masterclasses, con su tráiler, su precio y la compra directa",
+          "Preguntas frecuentes para resolver las últimas dudas",
+          "Un cierre que invita a tener el portfolio listo antes del próximo cliente",
+        ],
+      },
+      {
+        titulo: "El diseño",
+        texto: "Partí del amarillo y de la tipografía pesada de sus propios flyers. El símbolo de la página es la casilla de una tarea que se tilda: aparece en el logo, en las listas y en las preguntas, y resume la idea de pasar del pendiente al hecho.",
+      },
+    ],
+  },
+  {
+    slug: "montx",
+    nombre: "Montx",
+    rubro: "Branding y packaging",
+    handle: "@the_montx",
+    instagram: "https://www.instagram.com/the_montx/",
+    web: "https://montx-landing.vercel.app/",
+    perfilRatio: "1184 / 471",
+    resumen: "Una estantería, una caja que se despliega y un Bronce en los Pentawards como carta de presentación.",
+    bloques: [
+      {
+        titulo: "El análisis",
+        texto: "Analicé el perfil de Ramón, sus proyectos en Behance, la forma en la que explica su trabajo (análisis, estrategia y diseño) y el cliente al que apunta: marcas de gran consumo que necesitan que su producto se destaque en la góndola.",
+      },
+      {
+        titulo: "La conclusión",
+        texto: "Ramón no publica testimonios, así que no tenía sentido inventar una sección para eso. Su mejor argumento son sus envases y el Bronce que ganó en los Pentawards 2026, uno de los premios más importantes del packaging. La web tenía que poner eso adelante y explicar cómo llega a ese resultado.",
+      },
+      {
+        titulo: "La estructura",
+        texto: "La página sigue el camino que hace un producto hasta la tienda:",
+        pasos: [
+          "Una propuesta directa y el video de presentación",
+          "Sus proyectos en una estantería, para tomar un envase y conocer su historia",
+          "Su método, explicado con una caja que se despliega",
+          "Su historia y el premio, para reforzar la autoridad",
+          "Preguntas frecuentes y contacto directo por Instagram",
+        ],
+      },
+      {
+        titulo: "El diseño",
+        texto: "Todo el lenguaje visual sale del packaging: rojo, cartón kraft y negro, con troqueles, dobleces y estantes. La idea es que la propia web se sienta como un envase bien diseñado.",
+      },
+    ],
+  },
+  {
+    slug: "ajedrez-con-kevin",
+    nombre: "Ajedrez con Kevin",
+    rubro: "Academia de ajedrez para niños",
+    handle: "@ajedrezconkevin",
+    instagram: "https://www.instagram.com/ajedrezconkevin/",
+    web: "https://ajedrezconkevin-landing.vercel.app/",
+    perfilRatio: "1184 / 496",
+    resumen: "Una web que les habla a los papás: de mover piezas a ganar partidas.",
+    bloques: [
+      {
+        titulo: "El análisis",
+        texto: "Analicé la academia de Kevin, sus más de 1000 alumnos formados, sus programas, el contenido que publica y quién toma la decisión: el que juega es el niño, pero los que preguntan, comparan y se inscriben son los papás.",
+      },
+      {
+        titulo: "La conclusión",
+        texto: "Su pack de libros ya tenía una página de venta, pero la academia, que es su servicio principal, no. Por eso enfoqué la propuesta ahí, con los libros como complemento, y puse adelante la prueba más fuerte que tiene: el video de Mirko, un alumno que ya suma 22 trofeos.",
+      },
+      {
+        titulo: "La estructura",
+        texto: "Ordené la página según lo que un papá necesita saber:",
+        pasos: [
+          "Qué va a lograr su hijo, con la presentación de Kevin",
+          "Una prueba real: el caso de Mirko y sus trofeos",
+          "Qué se entrena y qué opciones hay: programa vacacional, club y libros",
+          "Las preguntas que más hacen los papás",
+          "Un cierre directo a WhatsApp para separar la vacante",
+        ],
+      },
+      {
+        titulo: "El diseño",
+        texto: "Usé el tablero como base de toda la página: azul noche, marfil y dorado de trofeo, casillas alternadas para mostrar lo que se entrena y el caballo como símbolo. Busqué que se sintiera serio para los papás sin dejar de ser atractivo para los chicos.",
+      },
+    ],
+  },
+  {
+    slug: "trazo-azul",
+    nombre: "Trazo Azul",
+    rubro: "Cursos de ilustración arquitectónica en iPad",
+    handle: "@trazo.azul",
+    instagram: "https://www.instagram.com/trazo.azul/",
+    web: "https://trazoazul-landing.vercel.app/",
+    perfilRatio: "1184 / 583",
+    resumen: "Del boceto a la ilustración, capa por capa, para que se entienda el curso antes de comprarlo.",
+    bloques: [
+      {
+        titulo: "El análisis",
+        texto: "Analicé el contenido de Fátima, sus dos cursos (interiores y plantas arquitectónicas), las reseñas de sus alumnos y el perfil de quien la sigue: arquitectos, interioristas y estudiantes que quieren presentar mejor sus proyectos, pero creen que no saben dibujar.",
+      },
+      {
+        titulo: "La conclusión",
+        texto: "La duda principal no era el precio, sino «¿yo puedo hacer eso?». Entonces la web no podía limitarse a mostrar ilustraciones terminadas: tenía que mostrar cómo se llega a ellas.",
+      },
+      {
+        titulo: "La estructura",
+        texto: "Por eso planteé este recorrido:",
+        pasos: [
+          "El video de presentación dentro de un iPad, con los datos de los cursos",
+          "Un comparador que muestra cómo un boceto se convierte en ilustración, capa por capa",
+          "Reseñas reales de alumnos, con su captura original",
+          "Los dos cursos y todo lo que incluye cada uno",
+          "Preguntas frecuentes y acceso directo a la inscripción",
+        ],
+      },
+      {
+        titulo: "El diseño",
+        texto: "Junté los dos mundos de su trabajo: el plano azul de arquitectura y el panel de capas de Procreate. Las secciones funcionan como láminas sobre cuadrícula, en azul con acentos amarillos y rosas tomados de sus propias portadas.",
+      },
+    ],
+  },
+  {
+    slug: "pao-rizzuto",
+    nombre: "Pao Rizzuto",
+    rubro: "Ingresos digitales para mujeres",
+    handle: "@pao.rizzuto",
+    instagram: "https://www.instagram.com/pao.rizzuto/",
+    web: "https://pao-rizzuto-landing.vercel.app/",
+    perfilRatio: "1184 / 471",
+    resumen: "Una agenda que se reescribe: de tener horarios a ser dueña de tu tiempo.",
+    bloques: [
+      {
+        titulo: "El análisis",
+        texto: "Analicé su historia, sus reels, los destacados con resultados de alumnas y el público que la sigue: mujeres latinas, muchas de ellas mamás, con trabajos de horario fijo, que quieren empezar en lo digital pero sienten miedo o vergüenza.",
+      },
+      {
+        titulo: "La conclusión",
+        texto: "Lo que más conecta no son los números, sino el cambio de vida que cuenta: cómo eran sus sábados antes y cómo son ahora. La página tenía que partir de ahí y responder con honestidad la primera duda de ese público: «¿es estafa?».",
+      },
+      {
+        titulo: "La estructura",
+        texto: "El recorrido acompaña a la persona paso a paso:",
+        pasos: [
+          "Una promesa clara, tomada de su propia biografía, y su video",
+          "Su historia contada con el antes y el ahora",
+          "Resultados y testimonios en video de mujeres a las que acompañó",
+          "Cómo se empieza, explicado como una hoja de agenda",
+          "Preguntas frecuentes y la clase gratis por WhatsApp",
+        ],
+      },
+      {
+        titulo: "El diseño",
+        texto: "Como su promesa es el tiempo, convertí la página en su agenda: papel punteado, horarios tachados, casillas que se tildan y hojas troqueladas que unen las secciones. El rosa y la tipografía salen de sus propios videos.",
+      },
+    ],
+  },
+  {
+    slug: "carlos-vercellone",
+    nombre: "Carlos Vercellone",
+    rubro: "Setter con IA y software a medida",
+    handle: "@carlosvercellone_",
+    instagram: "https://www.instagram.com/carlosvercellone_/",
+    web: "https://carlos-vercellone-landing.vercel.app/",
+    perfilRatio: "1184 / 471",
+    resumen: "Un servicio técnico explicado con una sola imagen: un núcleo que conecta todo el negocio.",
+    bloques: [
+      {
+        titulo: "El análisis",
+        texto: "Analicé su perfil, la cuenta de su software, los videos de YouTube donde explica el sistema y los testimonios de sus clientes. Su público son infoproductores, coaches y equipos que ya tienen mensajes entrando, pero no llegan a contestarlos a todos.",
+      },
+      {
+        titulo: "El contexto",
+        texto: "Los casos con números estaban en una cuenta, la explicación en YouTube y los testimonios en destacados. Alguien que llegaba por primera vez tenía que recorrer tres lugares distintos para entender qué vende.",
+      },
+      {
+        titulo: "La conclusión",
+        texto: "Era un servicio con mucha prueba, pero difícil de entender rápido. La web tenía que mostrar primero los resultados y después explicar el sistema de la forma más simple posible.",
+      },
+      {
+        titulo: "La estructura",
+        texto: "Por eso la organicé así:",
+        pasos: [
+          "La promesa principal y el video de ventas",
+          "Resultados: cifras, casos y testimonios en video de sus clientes",
+          "El sistema, en un gráfico interactivo con el núcleo y sus cuatro capas",
+          "Las objeciones más comunes: bloqueos, si suena a robot, cuánto tarda",
+          "Un llamado a la acción directo a su Instagram",
+        ],
+      },
+      {
+        titulo: "El diseño",
+        texto: "El concepto es «el núcleo», una palabra que él mismo usa para explicar el servicio. Lo representé con un eclipse dorado y órbitas sobre negro, que combina el logo de su software con la estética nocturna de sus fotos.",
+      },
+    ],
+  },
+  {
+    slug: "alvaro-iaccarino",
+    nombre: "Álvaro Iaccarino",
+    rubro: "Coaching 1 a 1 para ganar músculo",
+    handle: "@alvaro.entrenamiento",
+    instagram: "https://www.instagram.com/alvaro.entrenamiento/",
+    web: "https://alvaroentrenamiento-landing.vercel.app/",
+    perfilRatio: "1184 / 551",
+    resumen: "Una barra que se va cargando para explicar un sistema simple, pilar por pilar.",
+    bloques: [
+      {
+        titulo: "El análisis",
+        texto: "Analicé su contenido, los cambios de sus alumnos, los audios que le mandan y su propia historia. Le habla a un público muy concreto: hombres de más de 25 años, ocupados, que entrenan y siguen siendo flacos.",
+      },
+      {
+        titulo: "La conclusión",
+        texto: "Esa persona ya probó entrenar más y comer más. No necesita otra rutina, sino creer que esta vez va a ser distinto. Por eso la página muestra primero a otros que estaban igual que él y después explica el sistema.",
+      },
+      {
+        titulo: "La estructura",
+        texto: "Planteé una estructura pensada para que al formulario lleguen personas ya convencidas:",
+        pasos: [
+          "Un mensaje directo para su público y el video de ventas",
+          "Los cambios de sus alumnos, con su historia y audios reales de WhatsApp",
+          "El sistema explicado por pilares, y para quién es y para quién no",
+          "Su historia: él también fue flaco",
+          "Preguntas frecuentes y el formulario para aplicar",
+        ],
+      },
+      {
+        titulo: "El diseño",
+        texto: "Usé el celeste, el naranja y el negro de sus historias, con una tipografía grande e inclinada que transmite fuerza. El elemento central es una barra que suma un disco por cada pilar: entrenamiento, alimentación, descanso y seguimiento.",
+      },
+    ],
+  },
+  {
+    slug: "meelfiit",
+    nombre: "Meel Fit",
+    rubro: "Entrenamiento personalizado para mujeres",
+    handle: "@meelfiit",
+    instagram: "https://www.instagram.com/meelfiit/",
+    web: "https://meelfiit-landing.vercel.app/",
+    perfilRatio: "1184 / 471",
+    resumen: "Un plan que se adapta a tu vida, contado a través de un caso real.",
+    bloques: [
+      {
+        titulo: "El análisis",
+        texto: "Analicé el perfil de Mel, cómo trabaja (llamada 1 a 1, plan en la app, videos y corrección de técnica), los mensajes de sus alumnas y su público: mujeres de 30 a 50 años, muchas de ellas mamás, que quieren bajar de peso y ya abandonaron otros planes.",
+      },
+      {
+        titulo: "La conclusión",
+        texto: "A esas mujeres no les falta voluntad, les falta un plan que entre en su semana. Y Mel ya tenía la mejor forma de demostrarlo: el caso de Mariana, que a los 46 años y odiando el gimnasio bajó 3 kilos en 4 meses.",
+      },
+      {
+        titulo: "La estructura",
+        texto: "Por eso el caso real es el eje de la página:",
+        pasos: [
+          "Una promesa concreta y el video de presentación",
+          "La historia de Mariana, paso a paso: sus obstáculos y cómo los resolvieron",
+          "Cómo se trabaja, desde la primera llamada hasta los ajustes del plan",
+          "Mensajes reales de sus alumnas, con la captura original",
+          "Preguntas frecuentes y un cierre para escribirle por WhatsApp",
+        ],
+      },
+      {
+        titulo: "El diseño",
+        texto: "Mantuve el malva y el ciruela de sus publicaciones, con títulos en mayúsculas como los subtítulos de sus videos. El caso de Mariana está presentado como una agenda, para reforzar la idea de un plan pensado para la vida real y no para una ideal.",
+      },
+    ],
+  },
+  {
+    slug: "bauti-editor",
+    nombre: "Bauti",
+    rubro: "Edición de video y contenido con IA",
+    handle: "@iinzabautista",
+    instagram: "https://www.instagram.com/iinzabautista/",
+    web: "https://bauti-editor-landing.vercel.app/",
+    perfilRatio: "1184 / 471",
+    resumen: "La línea de tiempo de un editor convertida en página web.",
+    bloques: [
+      {
+        titulo: "El análisis",
+        texto: "Analicé su perfil, sus ediciones, la forma en la que explica su trabajo y los testimonios en video de sus clientes: creadores y marcas personales que graban, pero no tienen tiempo ni ganas de editar.",
+      },
+      {
+        titulo: "La conclusión",
+        texto: "Lo que más repiten sus clientes no es que edita bien, sino que les saca un peso de encima. Por eso la página no vende edición: vende delegar el contenido. De ahí salió el título: «Vos grabás. Yo hago el resto.».",
+      },
+      {
+        titulo: "La estructura",
+        texto: "Armé una estructura corta y enfocada en generar conversaciones:",
+        pasos: [
+          "El mensaje principal y su video de presentación",
+          "Testimonios en video de seis clientes",
+          "El proceso de un mes de trabajo, mostrado en una línea de tiempo",
+          "Preguntas frecuentes sobre el servicio",
+          "Un cierre directo a su Instagram",
+        ],
+      },
+      {
+        titulo: "El diseño",
+        texto: "Tomé la interfaz de un programa de edición como lenguaje visual: línea de tiempo, clips, cabezal de reproducción y una capa de texto seleccionada para la palabra importante. El fondo grafito con verde hace que los videos sean los protagonistas.",
+      },
+    ],
+  },
+  {
     slug: "etina-beauty",
     nombre: "Etina Beauty",
     rubro: "Curso de extensiones de pestañas",
@@ -584,79 +984,6 @@ const PROPUESTAS: Propuesta[] = [
         titulo: "El recorrido",
         texto: "La idea fue que cada sección tenga un propósito dentro del proceso de decisión y que la persona pase naturalmente de:",
         recorrido: ["me interesa", "confío", "entiendo el valor", "quiero hacerlo"],
-      },
-    ],
-  },
-  {
-    slug: "tomy-lalanne",
-    nombre: "Tomy Lalanne",
-    rubro: "Mentoría de e-commerce",
-    handle: "@tomylalanne",
-    instagram: "https://www.instagram.com/tomylalanne/",
-    web: "https://tomy-lalanne-landing.vercel.app/",
-    perfilRatio: "616 / 226",
-    resumen: "Una landing negra y dorada pensada para convertir el tráfico de Instagram en llamadas agendadas.",
-    bloques: [
-      {
-        titulo: "El análisis",
-        texto: "Antes de desarrollar la web, analicé el perfil, su modelo de negocio, el tipo de contenido que publica y, sobre todo, el público al que busca atraer: jóvenes interesados en emprender con e-commerce, generar mucho dinero y alcanzar una mayor libertad financiera.",
-      },
-      {
-        titulo: "El contexto",
-        texto: "También tuve en cuenta que actualmente concentra su captación principalmente en Instagram, que utiliza sus propios resultados y los de sus alumnos como principal elemento de autoridad y que no contaba con una web que organizara y potenciara todo ese proceso.",
-      },
-      {
-        titulo: "La conclusión",
-        texto: "A partir de eso, llegué a la conclusión de que lo más conveniente era crear una landing page estratégica y enfocada en conversión, en lugar de una web tradicional.",
-      },
-      {
-        titulo: "La estructura",
-        texto: "Por eso estructuré la página de esta manera:",
-        pasos: [
-          "Un VSL que presenta la propuesta desde el primer momento",
-          "Casos de éxito para generar confianza",
-          "Una sección que explica de forma clara cómo funciona el programa",
-          "Preguntas frecuentes para eliminar objeciones",
-          "Un llamado a la acción orientado a agendar una llamada",
-        ],
-      },
-      {
-        titulo: "El diseño",
-        texto: "A nivel visual, elegí una estética negra y dorada, premium y sofisticada, porque está directamente relacionada con la percepción de éxito, crecimiento y alto nivel que transmite su marca personal.",
-      },
-    ],
-    cierre: "De esta manera, tanto el contenido como la estructura y el diseño trabajan en conjunto para transformar el tráfico que llega desde Instagram en personas interesadas y preparadas para dar el siguiente paso.",
-  },
-  {
-    slug: "sofi-y-flor",
-    nombre: "Sofi y Flor",
-    rubro: "Estudio contable digital",
-    handle: "@sf.estudiocontabledigital",
-    instagram: "https://www.instagram.com/sf.estudiocontabledigital/",
-    web: "https://sf-estudio-contable.vercel.app/",
-    perfilRatio: "635 / 256",
-    resumen: "Una web simple y clara para un rubro que muchas veces se siente complejo o distante.",
-    bloques: [
-      {
-        titulo: "El análisis",
-        texto: "Antes de estructurar la web, analicé el posicionamiento del estudio, los servicios que ofrece, el tipo de cliente al que se dirige y, sobre todo, las dudas y necesidades que tiene ese público al momento de buscar asesoramiento contable.",
-      },
-      {
-        titulo: "La conclusión",
-        texto: "A partir de eso, entendí que la web no tenía que limitarse a mostrar los servicios, sino transmitir confianza, cercanía y claridad desde el primer momento, porque estamos hablando de un rubro que muchas veces puede sentirse complejo o distante.",
-      },
-      {
-        titulo: "La estructura",
-        texto: "Por eso planteé una estructura simple y fácil de recorrer, con el contenido organizado de manera que:",
-        pasos: [
-          "Primero genere confianza",
-          "Después explique claramente qué pueden resolver",
-          "Y finalmente lleve a la persona a tomar acción",
-        ],
-      },
-      {
-        titulo: "El diseño",
-        texto: "A nivel visual, mantuve la identidad que ya tienen en redes, pero llevándola a una experiencia más profesional, limpia y moderna, buscando que todo lo que aparece en la página tenga una función concreta y que el diseño acompañe el mensaje en lugar de competir con él.",
       },
     ],
   },
@@ -761,24 +1088,12 @@ const PROPUESTAS: Propuesta[] = [
     ],
     cierre: "En conjunto, tanto el contenido como la estructura y el diseño están pensados para que alguien que llegue desde Instagram entienda rápidamente quién es, vea la calidad de su trabajo, tenga motivos para confiar en él y pueda contactarlo con la menor fricción posible.",
   },
-  {
-    slug: "guillermohef",
-    nombre: "Mentor en Crecimiento de Negocios",
-    rubro: "Guillermo Hernández · InfoCapitals",
-    handle: "@guillermohef",
-    instagram: "https://www.instagram.com/guillermohef/",
-    web: "https://guillermohef-landing.vercel.app/",
-    perfilRatio: "16 / 9",
-    resumen: "Una landing con video de presentación y agenda integrada para llevar a cada visita a una llamada 1:1.",
-    bloques: [],
-    directa: true,
-  },
 ];
 
 const propuestaBySlug = (slug: string) => PROPUESTAS.find((p) => p.slug === slug);
 
-const propuestaPortada = (slug: string) => `/portafolio/propuestas/${slug}/portada.png`;
-const propuestaPerfil = (slug: string) => `/portafolio/propuestas/${slug}/perfil.png`;
+const propuestaPortada = (slug: string) => `/portafolio/propuestas/${slug}/portada.webp`;
+const propuestaPerfil = (slug: string) => `/portafolio/propuestas/${slug}/perfil.webp`;
 
 /* ============================================================
    Desktop Only Modal
@@ -943,11 +1258,13 @@ function ProjectCard({
         <img
           src={project.img}
           alt={project.title}
+          loading="lazy"
           style={{
             width: "100%",
             display: "block",
             objectFit: "cover",
-            height: 200,
+            objectPosition: "top center",
+            aspectRatio: "16 / 9",
             transition: "transform 0.4s ease",
             transform: hovered && !project.comingSoon ? "scale(1.04)" : "scale(1)",
           }}
@@ -1039,7 +1356,7 @@ function PropuestaCard({ propuesta, isMobile }: { propuesta: Propuesta; isMobile
         }} />
         <span style={{
           position: "absolute",
-          top: 12,
+          bottom: 12,
           left: 12,
           fontSize: 11,
           fontWeight: 600,
@@ -1121,7 +1438,7 @@ export function CategoriaPortafolio({ categoria }: { categoria: string }) {
   }, []);
 
   const meta = CATEGORY_META[categoria];
-  const projects = PROJECTS[categoria];
+  const projects = PROJECTS[categoria]?.filter((project) => !project.oculto);
   const isPropio = categoria === "proyectos-propios" || categoria === "otros";
   const isPropuestas = categoria === "propuestas";
 
@@ -1714,6 +2031,11 @@ export function ProyectoIndividual({ categoria, proyecto }: { categoria: string;
 
   if (propuesta && !propuesta.directa) {
     return <PropuestaIndividual propuesta={propuesta} />;
+  }
+
+  // Propuestas que ya no se muestran: los enlaces viejos vuelven al listado.
+  if (categoria === "propuestas") {
+    return <Navigate to="/portafolio/propuestas" replace />;
   }
 
   return (
