@@ -524,8 +524,7 @@ const PROJECTS: Record<string, Project[]> = {
     { title: "El Xokas x Knoweats", img: "/portafolio/proyectos-propios/knoweats.webp", link: "https://knoweats-web.vercel.app/" },
     { title: "AuronPlay x AuronHouse", img: "/portafolio/proyectos-propios/auronhouse.webp", link: "https://auronhouse-web.vercel.app/" },
     { title: "Robleis x RBLS", img: "/portafolio/proyectos-propios/rbls.webp", link: "https://rbls-web.vercel.app/" },
-    { title: "DJMaRiiO, perfume", img: "/portafolio/proyectos-propios/djmariio.webp", link: "https://djmariio-web.vercel.app/" },
-    { title: "David y Raquel x DeCita", img: "/portafolio/proyectos-propios/decita.webp", link: "https://juegodecita-web.vercel.app/" },
+    { title: "DJMaRiiO, perfume", img: "/portafolio/proyectos-propios/djmariio.webp", link: "https://djmariio-web.vercel.app/", oculto: true },
     { title: "AdeS", img: "/portafolio/proyectos-propios/ades.webp", link: "https://ades-web.vercel.app/" },
     { title: "Garoto", img: "/portafolio/proyectos-propios/garoto.webp", link: "https://garoto-web.vercel.app/" },
     { title: "Starbucks", img: "/portafolio/proyectos-propios/starbucks.webp", link: "https://starbuks-psi.vercel.app/", desktopOnly: true },
@@ -695,6 +694,41 @@ const PROPUESTAS: Propuesta[] = [
       {
         titulo: "El diseño",
         texto: "Todo el lenguaje visual sale del packaging: rojo, cartón kraft y negro, con troqueles, dobleces y estantes. La idea es que la propia web se sienta como un envase bien diseñado.",
+      },
+    ],
+  },
+  {
+    slug: "decita",
+    nombre: "DeCita",
+    rubro: "Juego de mesa para parejas, de David y Raquel",
+    handle: "@decita.juego",
+    instagram: "https://www.instagram.com/decita.juego/",
+    web: "https://juegodecita-web.vercel.app/",
+    perfilRatio: "1184 / 485",
+    resumen: "La página es el tablero: cada sección avanza una casilla hasta llegar a la reserva.",
+    bloques: [
+      {
+        titulo: "El análisis",
+        texto: "Analicé el juego, la web que tenían, sus reels y la historia de David y Raquel. Su público son parejas de España que repiten el plan de sofá y serie, con poco tiempo y pocas ganas de organizar algo distinto.",
+      },
+      {
+        titulo: "La conclusión",
+        texto: "El producto era muy bueno, pero lo que más convence no se veía: la caja aparecía recién al bajar, el precio no estaba claro y no se contaba que detrás hay una pareja real, con una psicóloga de parejas como creadora. La propuesta tenía que poner esas tres cosas adelante.",
+      },
+      {
+        titulo: "La estructura",
+        texto: "Por eso ordené el recorrido así:",
+        pasos: [
+          "La caja, el precio y la reserva gratis desde el primer momento",
+          "El juego explicado con tres cartas que se giran: Conoce, Coopera y Compite",
+          "Quiénes lo crearon, contado por ellos mismos",
+          "Preguntas frecuentes: cuánto dura, si funciona como regalo, qué implica reservar",
+          "La reserva final, presentada como un ticket dorado",
+        ],
+      },
+      {
+        titulo: "El diseño",
+        texto: "El concepto es que la página sea el tablero: las casillas con forma de corazón separan las secciones y la ficha del pingüino avanza hasta la meta, donde está la reserva. Usé el negro de la caja, vino y el magenta de la marca, para que se sienta elegante y de noche, sin caer en lo cursi.",
       },
     ],
   },

@@ -60,7 +60,7 @@ export default function Footer() {
                 onMouseLeave={(e) => { (e.target as HTMLElement).style.color = "#a1a1aa"; }}
               >WhatsApp </a>
               <a
-                href="mailto:tucorreo@gmail.com"
+                href="mailto:nucleoweb1@gmail.com"
                 style={{ color: "#a1a1aa", fontSize: 14, textDecoration: "none", transition: "color 0.2s ease" }}
                 onMouseEnter={(e) => { (e.target as HTMLElement).style.color = "#3b82f6"; }}
                 onMouseLeave={(e) => { (e.target as HTMLElement).style.color = "#a1a1aa"; }}
