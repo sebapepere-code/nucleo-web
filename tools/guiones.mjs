@@ -3,6 +3,12 @@
 // Un valor { compu, celu } permite apuntar distinto en cada pantalla sin cambiar el tiempo.
 const RAZ = 'https://raz-group-bienes-raices.vercel.app';
 const PG = 'https://pg-perfumes-web.vercel.app';
+const VW = 'https://volkswagen-uy-web.vercel.app';
+const MO = 'https://monster-energy-web-eta.vercel.app';
+const DO = 'https://doritos-web.vercel.app';
+const JB = 'https://jbl-uruguay-web.vercel.app';
+const CC = 'https://coca-cola-uy-web.vercel.app';
+const FO = 'https://ford-uruguay-web.vercel.app';
 export const GUIONES = {
   amira: { url: 'https://amira-pos-web.vercel.app/', pasos: [
     { seg: 2.4 },
@@ -19,14 +25,14 @@ export const GUIONES = {
     { ir: '#procesos', seg: 1.6 }, { seg: 1 },
     { abrir: RAZ + '/propiedades', seg: 1.2 }, { ir: { compu: 480, celu: 620 }, seg: 1.8 }, { seg: 1 }, { ir: { compu: 1250, celu: 1500 }, seg: 1.6 },
     { abrir: RAZ + '/propiedades/patios-rodo-2dorm', seg: 1.8 }, { ir: 620, seg: 1.8 }, { seg: 0.8 },
-    { abrir: RAZ + '/servicios', seg: 1.4 }, { ir: '#procesos', seg: 1.6 },
-    { clic: ['button', 'Vender'], seg: 1.5 }, { clic: ['button', 'Alquilar'], seg: 1.5 }, { clic: ['button', 'Invertir'], seg: 1.7 },
+    { abrir: RAZ + '/servicios', seg: 1 }, { ir: '#procesos', seg: 1.6 },
+    { seg: 0.5 }, { clic: ['button', 'Comprar'], seg: 1.5 }, { clic: ['button', 'Alquilar'], seg: 1.5 }, { clic: ['button', 'Invertir'], seg: 1.7 },
   ] },
   yeni: { url: 'https://www.yeninspira.com/', pasos: [
     { seg: 2.6 },
-    { ir: '#testimonios', seg: 1.8 }, { seg: 1.6 },
-    { ir: '#diferenciales', seg: 1.8 }, { seg: 1.6 },
-    { ir: '#faq', seg: 1.8 }, { clic: '#faq button, #faq summary', seg: 1.8 },
+    { ir: '.testimonios', seg: 1.8 }, { seg: 1.6 },
+    { ir: '.diferenciales', seg: 1.8 }, { seg: 1.6 },
+    { ir: '.faq, #faq', seg: 1.8 }, { clic: '.faq button, .faq summary, #faq button', seg: 1.8 },
     { abrir: 'https://www.yeninspira.com/servicios.html', seg: 1.8 }, { ir: 700, seg: 1.8 }, { seg: 1 }, { ir: 1500, seg: 1.8 }, { seg: 1 },
     { abrir: 'https://www.yeninspira.com/mi-historia.html', seg: 1.8 }, { ir: 700, seg: 1.8 }, { seg: 1.2 },
   ] },
@@ -43,5 +49,52 @@ export const GUIONES = {
     { seg: 2.4 },
     { ir: 1000, seg: 2.6 }, { seg: 1.2 }, { ir: 2000, seg: 2.6 }, { seg: 1.2 }, { ir: 3000, seg: 2.6 }, { seg: 1.2 }, { ir: 4000, seg: 2.6 }, { seg: 1.2 },
     { ir: '#contacto', seg: 2.2 }, { seg: 2 },
+  ] },
+  volkswagen: { url: VW + '/', pasos: [
+    { seg: 2 }, { clic: ['.hero__opt', 'Tiguan'], seg: 1.6 }, { clic: ['.hero__opt', 'Amarok'], seg: 1.6 },
+    { ir: '#encontra', seg: 1.6 }, { clic: ['.opt', 'Ciudad y ruta'], seg: 1 }, { clic: ['.opt', 'Cinco y equipaje'], seg: 1 }, { clic: ['.opt', 'Más de USD'], seg: 1.6 },
+    { ir: '.suvw', seg: 1.7 }, { seg: 0.8 }, { ir: '#gama', seg: 1.5 }, { clic: ['#gama button', 'Pick-up'], seg: 1.6 },
+    { abrir: VW + '/modelos/tiguan/', seg: 1.7 }, { ir: ['button', 'Verde Avocado'], dy: { compu: -640, celu: -260 }, seg: 1.8 }, { clic: ['button', 'Verde Avocado'], seg: 1.5 }, { clic: ['button', 'Negro Profundo'], seg: 1.5 },
+    { ir: '.feat', dy: -120, seg: 1.6 }, { seg: 1 }, { ir: ['a', 'Cotizar esta versión'], dy: -500, seg: 2 }, { seg: 1 },
+  ] },
+  monster: { url: MO + '/', pasos: [
+    { seg: 2.4 },
+    { ir: '#bebidas', seg: 1.8 }, { clic: '.picker__b:nth-of-type(2)', seg: 1.5 }, { clic: '.picker__b:nth-of-type(4)', seg: 1.5 }, { clic: '.picker__b:nth-of-type(5)', seg: 1.7 },
+    { ir: '.beast', seg: 1.8 }, { ir: { compu: 3600, celu: 3800 }, seg: 2.6 }, { seg: 0.6 }, { ir: '.videos', seg: 1.6 }, { seg: 1 },
+    { abrir: MO + '/bebidas/', seg: 1.6 }, { ir: '.dcard__a', dy: -120, seg: 1.8 }, { seg: 0.8 },
+    { abrir: MO + '/bebidas/mango-loco/', seg: 2.2 }, { ir: { compu: 700, celu: 800 }, seg: 1.8 }, { seg: 1.2 }, { ir: { compu: 1150, celu: 1500 }, seg: 1.6 }, { seg: 1 },
+  ] },
+  doritos: { url: DO + '/', pasos: [
+    { seg: 2.4 },
+    { ir: '#flavors', seg: 1.7 }, { clic: ['.fl__th', 'COOL RANCH'], seg: 1.5 }, { clic: ['.fl__th', 'SRIRACHA'], seg: 1.5 }, { clic: ['.fl__th', 'SALSA'], seg: 1.5 },
+    { ir: '#lineup', seg: 1.6 }, { seg: 0.8 },
+    { ir: '#crunch', seg: 1.6 }, { clic: ['button', 'MAKE IT RAIN'], seg: 2.8 },
+    { ir: '#recipes', seg: 1.8 }, { seg: 0.8 },
+    { abrir: DO + '/products/index.html', seg: 1.5 }, { clic: ['.flt', 'FLAMIN'], seg: 1 }, { ir: '.flt', dy: -40, seg: 1.4 }, { seg: 0.8 },
+    { abrir: DO + '/products/nacho-cheese/index.html', seg: 2.2 }, { ir: { compu: 750, celu: 800 }, seg: 1.8 }, { seg: 1.2 },
+  ] },
+  jbl: { url: JB + '/', pasos: [
+    { seg: 1.8 },
+    { ir: '#lineup', seg: 1.4 }, { clic: ['#lineup .seg__b', 'fiesta'], seg: 1.6 },
+    { ir: '#regalos', seg: 1.3 }, { seg: 0.5 },
+    { ir: '[data-anc-switch]', dy: { compu: -560, celu: -560 }, seg: 1.7 },
+    { marca: 'sonido', clic: '[data-anc-sound]', seg: 3.8 }, { clic: '[data-anc-switch]', seg: 3.4 },
+    { ir: '#casa', seg: 1.4 }, { seg: 0.7 }, { ir: '#original', seg: 1.4 }, { seg: 0.7 }, { ir: '#historia', seg: 1.4 }, { seg: 0.7 },
+    { abrir: JB + '/auriculares/index.html', seg: 1.7 }, { ir: '.pcard', dy: -170, seg: 1.5 }, { clic: ['.seg__b', 'True wireless'], seg: 1.8 }, { ir: { compu: 1450, celu: 1700 }, seg: 1.4 }, { seg: 0.6 },
+  ] },
+  'coca-cola': { url: CC + '/', pasos: [
+    { seg: 2.4 },
+    { ir: '#variedades', seg: 1.7 }, { clic: ['.seg__btn', 'Liviano'], seg: 1.7 }, { clic: ['.seg__btn', 'Sin Az'], seg: 1.7 },
+    { ir: '#momentos', seg: 1.8 }, { seg: 0.8 }, { ir: { compu: 2550, celu: 2700 }, seg: 1.5 }, { seg: 0.8 },
+    { ir: '#marcas', seg: 1.7 }, { seg: 1.2 }, { ir: '#hecha', seg: 1.7 }, { seg: 1 },
+    { abrir: CC + '/marcas/fanta/', seg: 2.2 }, { clic: ['.rail__btn', 'Sin Az'], seg: 1.8 }, { ir: { compu: 850, celu: 900 }, seg: 1.8 }, { seg: 1.2 },
+  ] },
+  ford: { url: FO + '/', pasos: [
+    { seg: 2.2 },
+    { ir: '.terreno', seg: 1.7 }, { clic: '#tab-aventura', seg: 1.6 }, { clic: '#tab-performance', seg: 1.6 },
+    { ir: '.imposible', seg: 1.7 }, { ir: { compu: 3500, celu: 3000 }, seg: 2.4 }, { seg: 0.6 },
+    { ir: '.leyendas', seg: 1.8 }, { compu: { clic: ['button', 'Ver Bronco'] }, celu: { ir: 5500 }, seg: 1.7 },
+    { abrir: FO + '/vehiculos/mustang/', seg: 2 }, { ir: ['button', 'Carbonized'], dy: { compu: -640, celu: -560 }, seg: 1.9 }, { clic: ['button', 'Carbonized'], seg: 1.4 }, { clic: ['button', 'Shadow'], seg: 1.4 },
+    { ir: '.eq__btn', dy: -120, seg: 1.5 }, { clic: ['.eq__btn', 'TECNOLOG'], seg: 1.6 }, { ir: '.gal__it', dy: -120, seg: 1.7 }, { seg: 1 },
   ] },
 };

@@ -26,7 +26,7 @@ export default function Portafolio() {
           <path fill="none" stroke="#02b5fb" strokeWidth="5" vectorEffect="non-scaling-stroke" d="M868 0L548 860" />
         </svg>
         <div className="porta__texto ancho">
-          <h1 className="titulo"><span>Más de 130 webs.</span><span>Ninguna igual a otra.</span></h1>
+          <h1 className="titulo"><span>Más de 130 webs.</span><span>Ninguna igual</span><span>a otra.</span></h1>
           <p className="bajada">Acá reuní las mejores, desde proyectos de clientes hasta proyectos propios.</p>
           <a className="btn" href="#formas">Ver webs<span className="flecha"><Flecha /></span></a>
         </div>
@@ -47,7 +47,7 @@ export default function Portafolio() {
       <section className="formas" id="formas">
         <div className="ancho">
           <div className="formas__cabeza sube">
-            <h2 className="titulo">Tres formas de trabajar.<br />Elegí por dónde empezar.</h2>
+            <h2 className="titulo">Tres formas de trabajar. <br />Elegí por dónde empezar.</h2>
             <p className="bajada">Cada una tiene su propio objetivo. Entrá a la que quieras ver.</p>
           </div>
           <div className="formas__fila">

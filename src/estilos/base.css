@@ -115,7 +115,7 @@ a { color: inherit; }
 .pie__marca { max-width: 300px; }
 .pie__marca .marca { color: #fff; margin-bottom: 12px; }
 .pie h3 { font-size: 16px; color: #fff; margin-bottom: 10px; }
-.pie nav a { display: flex; align-items: center; min-height: 36px; font-size: 16px; text-decoration: none; }
+.pie nav a { display: flex; align-items: center; min-height: 44px; font-size: 16px; text-decoration: none; }
 .pie nav a:hover { color: var(--luz); }
 .pie__legal { margin-top: 48px; padding-top: 22px; border-top: 1px solid rgba(201, 216, 236, 0.18); font-size: 14px; }
 

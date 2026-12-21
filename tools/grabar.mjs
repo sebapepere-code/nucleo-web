@@ -7,7 +7,7 @@ import { abrir, sleep } from './cdp.mjs';
 import { GUIONES } from './guiones.mjs';
 
 const [slug, solo, prueba] = [process.argv[2], ['compu', 'celu'].find(v => process.argv.includes(v)), process.argv.includes('--prueba')];
-const FPS = prueba ? 2 : 25;
+const FPS = prueba ? +(process.env.FPS || 2) : 25;
 const guion = GUIONES[slug];
 const SALIDA = 'public/recorridos';
 mkdirSync(SALIDA, { recursive: true });
@@ -33,6 +33,7 @@ R.paso=async dt=>{R.t+=dt;for(const [i,x] of [...R.tm])if(x.en<=R.t&&R.tm.has(i)
  await new Promise(r=>raf(()=>r()));};
 })()`;
 
+const EAGER = `document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')`;
 const suave = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
 async function grabar(b, tipo) {
@@ -40,11 +41,12 @@ async function grabar(b, tipo) {
   const p = await b.pagina(compu ? 1360 : 390, compu ? 850 : 844, { movil: !compu, escala: compu ? 1 : 1.25 });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: RELOJ });
   await p.ir(guion.url, guion.espera ?? 6000);
+  await p.ev(EAGER); await sleep(2500);
   await p.ev(`document.documentElement.style.scrollBehavior='auto';__r.fijar();document.getAnimations().forEach(a=>{const e=a.effect?.getComputedTiming().endTime;if(e!==undefined&&e!==Infinity&&a.currentTime>=e){}});scrollTo(0,0)`);
   const archivo = `${SALIDA}/${slug}-${tipo}`;
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', `${FPS}`, '-i', '-', '-vf', compu ? 'scale=1200:-2' : 'scale=390:-2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', compu ? '25' : '24', '-pix_fmt', 'yuv420p', '-g', '50', '-movflags', '+faststart', prueba ? `${archivo}-prueba.mp4` : `${archivo}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] });
   const fin = new Promise(r => ff.on('close', r));
-  let n = 0, primera = true;
+  let n = 0;
   const cuadro = async () => {
     await p.ev(`__r.paso(${1000 / FPS})`);
     const { data } = await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 88, optimizeForSpeed: true });
@@ -52,30 +54,34 @@ async function grabar(b, tipo) {
     n++;
   };
   const cuadros = async (seg, porCuadro) => { const c = Math.max(1, Math.round(seg * FPS)); for (let i = 1; i <= c; i++) { if (porCuadro) await porCuadro(i / c); await cuadro(); } };
-  const donde = async (sel, dy = 0) => p.ev(`(()=>{const q=${JSON.stringify(sel)};if(typeof q==='number')return q;const e=[...document.querySelectorAll(q)].find(e=>e.offsetWidth>0);if(!e)return null;const f=innerWidth<768?70:80;return Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,e.getBoundingClientRect().top+scrollY-f+${dy}))})()`);
-  for (const paso of guion.pasos) {
+  const donde = async (sel, dy = 0) => p.ev(`(()=>{const q=${JSON.stringify(sel)};if(typeof q==='number')return Math.min(q,document.documentElement.scrollHeight-innerHeight);const [s,t]=Array.isArray(q)?q:[q];const e=[...document.querySelectorAll(s)].find(e=>e.offsetWidth>0&&(!t||(e.innerText+' '+(e.ariaLabel||'')+' '+e.title).toLowerCase().includes(t.toLowerCase())));if(!e)return null;const f=innerWidth<768?70:80;return Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,e.getBoundingClientRect().top+scrollY-f+${dy}))})()`);
+  for (const p0 of guion.pasos) {
+    const paso = { ...p0, ...p0[tipo] };
     const v = x => (x && typeof x === 'object' && !Array.isArray(x) && ('compu' in x || 'celu' in x) ? x[tipo] : x);
     const seg = paso.seg ?? 1;
+    if (paso.marca) console.log(`${tipo}: ${paso.marca} en ${(n / FPS).toFixed(2)} s`);
     if (paso.ir !== undefined) {
       const y1 = await donde(v(paso.ir), v(paso.dy) ?? 0);
       if (y1 === null) { console.log(`${tipo}: no encontré ${JSON.stringify(v(paso.ir))}`); await cuadros(seg); continue; }
       const y0 = await p.ev('scrollY');
       await cuadros(seg, k => p.ev(`window.scrollTo(0,${y0 + (y1 - y0) * suave(k)})`));
     } else if (paso.clic !== undefined) {
-      const ok = await p.ev(`(()=>{const q=${JSON.stringify(v(paso.clic))};const [s,t]=Array.isArray(q)?q:[q];const e=[...document.querySelectorAll(s)].find(e=>e.offsetWidth>0&&(!t||e.innerText.trim().toLowerCase().includes(t.toLowerCase())));if(!e)return false;e.click();return true})()`);
+      const ok = await p.ev(`(()=>{const q=${JSON.stringify(v(paso.clic))};const [s,t]=Array.isArray(q)?q:[q];const e=[...document.querySelectorAll(s)].find(e=>e.offsetWidth>0&&(!t||(e.innerText+' '+(e.ariaLabel||'')+' '+e.title).toLowerCase().includes(t.toLowerCase())));if(!e)return false;e.click();return true})()`);
       if (!ok) console.log(`${tipo}: no pude tocar ${JSON.stringify(v(paso.clic))}`);
       await cuadros(seg);
     } else if (paso.abrir) {
       // Cambia de página fuera de cámara: el corte dura lo mismo en los dos videos.
       await p.ir(paso.abrir, paso.espera ?? 4000);
+      await p.ev(EAGER); await sleep(2000);
       await p.ev(`document.documentElement.style.scrollBehavior='auto';__r.fijar();scrollTo(0,0)`);
       await cuadros(seg);
     } else if (paso.js) { await p.ev(v(paso.js)); await cuadros(seg); }
     else await cuadros(seg);
-    if (primera) { primera = false; }
   }
   ff.stdin.end();
   await fin;
+  if (!prueba) spawn('ffmpeg', ['-v', 'error', '-y', '-ss', '1', '-i', `${archivo}.mp4`, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '80', `${archivo}.webp`], { stdio: 'inherit' });
+  else { spawn('ffmpeg', ['-v', 'error', '-y', '-i', `${archivo}-prueba.mp4`, '-vf', `select=not(mod(n\\,${Math.max(1, Math.round(n / 24))})),scale=${compu ? 300 : 130}:-2,tile=${compu ? '6x4' : '12x2'}`, '-frames:v', '1', `tools/_${slug}-${tipo}.jpg`], { stdio: 'inherit' }); await sleep(1500); }
   console.log(`${slug} ${tipo}: ${n} cuadros, ${(n / FPS).toFixed(1)} s`, p.errores.slice(0, 2).join(' | '));
 }
 
@@ -83,5 +89,5 @@ const b = await abrir();
 try { for (const t of solo ? [solo] : ['compu', 'celu']) await grabar(b, t); }
 catch (e) { console.log('ERROR', e.message); process.exitCode = 1; }
 finally { await b.cerrar(); }
-await sleep(100);
+await sleep(1500);
 process.exit();

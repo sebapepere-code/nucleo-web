@@ -7,13 +7,13 @@ export default function Sobre() {
       <section className="sobre1">
         <div className="ancho sobre1__grilla">
           <div>
-            <h1 className="titulo">Diseño web con propósito real</h1>
+            <h1 className="titulo"><span>Diseño web</span> <span>con propósito real</span></h1>
             <p className="bajada">Acá podés conocer quién está detrás de Núcleo Web, por qué se creó y cuál es la visión que mueve cada proyecto.</p>
             <Boton href={LLAMADA}>Agendá una llamada</Boton>
           </div>
           <div className="retrato">
             <svg viewBox="0 0 600 560" aria-hidden="true">
-              <defs><clipPath id="marco"><rect x="0" y="70" width="600" height="490" rx="56" /></clipPath></defs>
+              <defs><clipPath id="marco"><rect x="0" y="70" width="600" height="560" rx="56" /></clipPath></defs>
               <g clipPath="url(#marco)">
                 <path fill="#0b57d9" d="M0 0h600v560H0z" />
                 <path fill="#0c3c84" d="M600 70v490H250z" />

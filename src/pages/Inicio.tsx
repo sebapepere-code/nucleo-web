@@ -1,6 +1,30 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Boton, Flecha, LLAMADA, Play, useAparicion } from "@/components/Piezas";
 import { DESTACADOS, PASOS, TESTIMONIOS, VSL, type Testimonio } from "@/data/inicio";
+
+/** Carrusel de celular y tablet: flechas a los costados que pasan de a una tarjeta. En compu no aparecen. */
+function Carrusel({ fila, tarjeta, children }: { fila: RefObject<HTMLDivElement | null>; tarjeta: string; children: ReactNode }) {
+  const [tope, setTope] = useState([false, false]);
+  useEffect(() => {
+    const f = fila.current!;
+    const ver = () => setTope([f.scrollLeft < 24, f.scrollLeft > f.scrollWidth - f.clientWidth - 24]);
+    ver();
+    f.addEventListener("scroll", ver, { passive: true });
+    window.addEventListener("resize", ver);
+    return () => { f.removeEventListener("scroll", ver); window.removeEventListener("resize", ver); };
+  }, [fila]);
+  const pasar = (d: number) => {
+    const f = fila.current!, c = f.querySelectorAll<HTMLElement>(tarjeta);
+    f.scrollBy({ left: d * (c[1].offsetLeft - c[0].offsetLeft), behavior: "smooth" });
+  };
+  return (
+    <div className="carrusel">
+      {children}
+      <button className="carrusel__flecha carrusel__flecha--izq" aria-label="Anterior" disabled={tope[0]} onClick={() => pasar(-1)}><Flecha /></button>
+      <button className="carrusel__flecha" aria-label="Siguiente" disabled={tope[1]} onClick={() => pasar(1)}><Flecha /></button>
+    </div>
+  );
+}
 
 /* ---------- 1 · Presentación ---------- */
 function Hero() {
@@ -30,8 +54,21 @@ function Hero() {
 }
 
 /* ---------- 2 · Testimonios ---------- */
-function Tarjeta({ t, i }: { t: Testimonio; i: number }) {
-  const [viendo, setViendo] = useState(false);
+/** El testimonio se abre completo, en vertical, para no cortar la imagen ni los subtítulos. */
+function VerTestimonio({ t, cerrar }: { t: Testimonio; cerrar: () => void }) {
+  const caja = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const d = caja.current!; d.showModal(); return () => d.close(); }, []);
+  return (
+    <dialog ref={caja} className="visor" aria-label={`Testimonio de ${t.nombre}`} onCancel={cerrar} onClick={(e) => e.target === e.currentTarget && cerrar()}>
+      <div className="visor__caja">
+        <video src={t.video} poster={t.portada} controls autoPlay playsInline />
+        <button className="visor__cerrar" aria-label="Cerrar" onClick={cerrar}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      </div>
+    </dialog>
+  );
+}
+
+function Tarjeta({ t, i, ver }: { t: Testimonio; i: number; ver: () => void }) {
   return (
     <article className="testi sube" style={{ "--i": i } as React.CSSProperties}>
       <img className="testi__placa" src="/rediseno/marmol.webp" alt="" loading="lazy" />
@@ -39,14 +76,10 @@ function Tarjeta({ t, i }: { t: Testimonio; i: number }) {
         <img src={t.perfil} alt="" width={54} height={54} loading="lazy" />
         <span><b>{t.nombre}</b><span>{t.negocio}</span></span>
       </div>
-      {viendo ? (
-        <div className="testi__video"><video src={t.video} poster={t.portada} controls autoPlay playsInline /></div>
-      ) : (
-        <button className="testi__video" aria-label={`Ver el testimonio de ${t.nombre}`} onClick={() => t.video && setViendo(true)}>
-          <img src={t.portada} alt="" width={576} height={720} loading="lazy" />
-          <Play />
-        </button>
-      )}
+      <button className="testi__video" aria-label={`Ver el testimonio de ${t.nombre}`} onClick={ver}>
+        <img src={t.portada} alt="" width={576} height={720} loading="lazy" />
+        <Play />
+      </button>
       <a className="testi__ver" href={t.web} target="_blank" rel="noreferrer">Ver página<i><Flecha diagonal /></i></a>
     </article>
   );
@@ -54,6 +87,7 @@ function Tarjeta({ t, i }: { t: Testimonio; i: number }) {
 
 function Testimonios() {
   const fila = useRef<HTMLDivElement>(null);
+  const [abierto, setAbierto] = useState<Testimonio | null>(null);
   // En celular arranca en la tarjeta del medio, con las otras asomando a los costados.
   useEffect(() => {
     const f = fila.current;
@@ -67,7 +101,10 @@ function Testimonios() {
         <path fill="#0c3c84" d="M1440 580v320h-320z" />
       </svg>
       <h2 className="titulo ancho sube">Lo que dicen<br />quienes ya tienen su web</h2>
-      <div className="testis__fila ancho" ref={fila}>{TESTIMONIOS.map((t, i) => <Tarjeta key={t.nombre} t={t} i={i} />)}</div>
+      <Carrusel fila={fila} tarjeta=".testi">
+        <div className="testis__fila ancho" ref={fila}>{TESTIMONIOS.map((t, i) => <Tarjeta key={t.nombre} t={t} i={i} ver={() => setAbierto(t)} />)}</div>
+      </Carrusel>
+      {abierto && <VerTestimonio t={abierto} cerrar={() => setAbierto(null)} />}
     </section>
   );
 }
@@ -79,6 +116,7 @@ function Proyectos() {
   const [cerca, setCerca] = useState(false);
   const zona = useRef<HTMLElement>(null), compu = useRef<HTMLVideoElement>(null), celu = useRef<HTMLVideoElement>(null);
   const p = DESTACADOS[tipo][n];
+  const [sonido, setSonido] = useState(false);
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => {
@@ -104,11 +142,14 @@ function Proyectos() {
       }
       raf = requestAnimationFrame(seguir);
     };
-    a.play().catch(() => {});
+    // Los recorridos con audio suenan al elegirlos; si el navegador no lo permite, siguen en silencio.
+    a.muted = !p.sonido;
+    setSonido(!!p.sonido);
+    a.play().catch((e) => { if (e.name !== "NotAllowedError") return; a.muted = true; setSonido(false); a.play().catch(() => {}); });
     b.play().catch(() => {});
     raf = requestAnimationFrame(seguir);
     return () => cancelAnimationFrame(raf);
-  }, [cerca, p.slug]);
+  }, [cerca, p.slug, p.sonido]);
 
   const elegir = (t: "clientes" | "propios") => { setTipo(t); setN(0); };
   const media = (v: string) => ({ src: cerca ? `/recorridos/${p.slug}-${v}.mp4` : undefined, poster: `/recorridos/${p.slug}-${v}.webp`, muted: true, loop: true, playsInline: true, preload: "auto" as const });
@@ -126,7 +167,7 @@ function Proyectos() {
             {DESTACADOS[tipo].map((d, i) => (
               <li key={d.slug}>
                 <button aria-pressed={i === n} onClick={(e) => { setN(i); const li = e.currentTarget.parentElement!, ul = li.parentElement!; if (ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: li.offsetLeft - (ul.clientWidth - li.offsetWidth) / 2, behavior: "smooth" }); }}>
-                  <img src={`/recorridos/${d.slug}-compu.webp`} alt="" loading="lazy" />{d.nombre}
+                  <img src={`/recorridos/${d.slug}-mini.webp`} alt="" loading="lazy" />{d.nombre}
                 </button>
               </li>
             ))}
@@ -148,6 +189,12 @@ function Proyectos() {
           </div>
         </div>
         <div className="proyectos__pie">
+          {p.sonido && (
+            <button className="sonido" aria-pressed={sonido} onClick={() => { const a = compu.current!; a.muted = !a.muted; setSonido(!a.muted); a.play().catch(() => {}); }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" />{sonido ? <path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.500a8 8 0 0 1 0 11" /> : <path d="m16 9.500 5 5m0-5-5 5" />}</svg>
+              {sonido ? "Silenciar" : "Activar sonido"}
+            </button>
+          )}
           <Boton to="/portafolio">Ver portafolio completo</Boton>
           <a className="visitar" href={p.web} target="_blank" rel="noreferrer">Entrar a la web de {p.nombre}</a>
         </div>
@@ -196,6 +243,7 @@ function Pasos() {
           <h2 className="titulo">Cómo trabajo</h2>
           <p className="bajada">De la primera llamada a la entrega final.</p>
         </div>
+        <Carrusel fila={zona} tarjeta=".paso">
         <div className="pasos__zona" ref={zona}>
           <div className="pasos__pista" ref={pista}>
             <div className="pasos__linea"><i /></div>
@@ -211,6 +259,7 @@ function Pasos() {
             ))}
           </div>
         </div>
+        </Carrusel>
       </div>
     </section>
   );

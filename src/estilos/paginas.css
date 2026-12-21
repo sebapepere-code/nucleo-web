@@ -3,7 +3,7 @@
 .porta__azul { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
 .porta__texto { padding: 130px 0 60px; position: relative; z-index: 2; pointer-events: none; }
 .porta__texto > * { pointer-events: auto; }
-.porta h1 { font-size: clamp(29px, 3.75vw, 54px); max-width: 600px; }
+.porta h1 { font-size: clamp(22px, 3.6vw, 52px); white-space: nowrap; }
 .porta h1 span { display: block; }
 .porta p { max-width: 430px; margin: 20px 0 30px; }
 .porta__webs { position: absolute; z-index: -1; top: 50%; left: 47%; width: 62%; height: 150%; display: flex; gap: 2.6%; transform: translateY(-50%) perspective(1700px) rotateY(-9deg) rotate(-5deg) skewX(-13deg); }
@@ -30,7 +30,7 @@
 .forma--perla::before { background: #f4f8fc; }
 .forma > * { position: relative; }
 .forma h3 { font-family: var(--ancha); font-stretch: 112%; font-weight: 800; font-size: clamp(20px, 1.95vw, 27px); line-height: 1.15; letter-spacing: -0.02em; }
-.forma img { width: calc(100% + 40px); max-width: none; margin: auto -20px; filter: drop-shadow(0 22px 18px rgba(0, 10, 34, 0.38)); transition: transform 0.5s var(--suave); }
+.forma img { width: calc(100% + 40px); max-width: none; margin: auto -20px; padding: 14px 0; filter: drop-shadow(0 22px 18px rgba(0, 10, 34, 0.38)); transition: transform 0.5s var(--suave); }
 .forma__pie { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; font-weight: 600; font-size: 19px; line-height: 1.25; }
 .forma__pie span { max-width: 215px; }
 .forma__pie i { flex: none; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--noche); display: grid; place-items: center; transition: transform 0.35s var(--suave); }
@@ -84,12 +84,14 @@
 .ficha__final p { margin: 12px 0 26px; }
 
 /* ---------- Sobre el negocio ---------- */
-.sobre1 { padding: 128px 0 64px; }
-.sobre1__grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-.sobre1 h1 { font-size: clamp(31px, 4.5vw, 64px); }
+.sobre1 { padding: 112px 0 0; }
+.sobre1__grilla { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+.sobre1__grilla > :first-child { align-self: center; padding-bottom: 56px; }
+.sobre1 h1 { font-size: clamp(25px, 3.35vw, 50px); white-space: nowrap; }
+.sobre1 h1 span { display: block; }
 .sobre1 p { max-width: 480px; margin: 20px 0 30px; }
 .retrato { position: relative; }
-.retrato svg { width: 100%; overflow: visible; }
+.retrato svg { display: block; width: 100%; overflow: visible; }
 .retrato img { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 92%; max-width: none; }
 .sobre2 { background: var(--perla); padding: clamp(56px, 6vw, 84px) 0 clamp(130px, 12vw, 170px); }
 .sobre2__grilla { display: grid; grid-template-columns: 0.78fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
@@ -116,7 +118,7 @@
 .historia p + p { margin-top: 14px; }
 .historia .btn { margin-top: 28px; }
 .sobre3__logo { width: min(480px, 100%); justify-self: center; }
-.sobre4 { position: relative; z-index: 2; margin-top: -80px; padding: 140px 0 90px; background: var(--cobalto); color: #fff; clip-path: polygon(0 80px, 100% 0, 100% 100%, 0 100%); }
+.sobre4 { position: relative; z-index: 2; margin-top: -80px; padding: 140px 0 91px; margin-bottom: -1px; background: var(--cobalto); color: #fff; clip-path: polygon(0 80px, 100% 0, 100% 100%, 0 100%); }
 .sobre4__grilla { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
 .sobre4 p { max-width: 520px; margin: 18px 0 30px; color: #dbe8ff; }
 .sobre4 img { width: min(460px, 100%); justify-self: center; filter: drop-shadow(0 34px 28px rgba(0, 16, 60, 0.45)); }
@@ -124,19 +126,29 @@
 @media (max-width: 899px) {
   .formas__fila { grid-template-columns: minmax(0, 1fr); max-width: 460px; margin-inline: auto; }
   .forma, .forma:nth-child(1) { min-height: 430px; }
-  .porta { display: block; min-height: 0; }
-  .porta__texto { padding: 108px 0 30px; }
+  .porta { display: block; min-height: 0; background: var(--cobalto); }
+  .porta__azul { display: none; }
+  .porta h1 { font-size: 5.6vw; }
+  .porta__texto { padding: 108px 0 64px; }
+  /* En celular el texto va sobre su propio bloque claro, con la línea celeste inclinada separándolo de las webs. */
+  .porta__texto::before, .porta__texto::after { content: ""; position: absolute; z-index: -1; inset: 0 -50vw; background: var(--blanco, #fbfefe); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9vw), 0 100%); }
+  .porta__texto::after { z-index: -2; bottom: -5px; background: var(--celeste, #02b5fb); }
   .porta__webs { position: relative; top: auto; left: 0; width: 116%; margin-left: -4%; height: 430px; transform: perspective(1200px) rotateY(-7deg) rotate(-5deg) skewX(-11deg); }
   .columna__pista img { border-radius: 13px; }
   .ficha__medios, .sobre1__grilla, .sobre2__grilla, .sobre3__grilla, .sobre4__grilla { grid-template-columns: minmax(0, 1fr); }
-  .sobre1 { padding: 104px 0 48px; }
-  .sobre1__grilla { gap: 64px; }
+  .sobre1 { padding: 104px 0 0; }
+  .sobre1__grilla > :first-child { padding-bottom: 0; }
+  .retrato { width: min(100%, 520px); margin-inline: auto; }
+  .sobre1__grilla { gap: 18px; }
   .sobre2__grilla { gap: 76px; }
   .sobre2__foto blockquote { left: 14px; right: 14px; }
   .sobre3__logo { width: 250px; order: -1; }
   .sobre4 img { width: 290px; }
 }
 @media (max-width: 599px) {
+  .porta h1 { font-size: 7.7vw; }
+  .formas__cabeza br { display: none; }
+  .sobre1 h1 { font-size: 7.2vw; }
   .cifras { grid-template-columns: 1fr; }
   .cifras div { display: flex; align-items: center; gap: 18px; }
   .cifras div + div { border-left: 0; border-top: 1px solid #cbd8e6; padding: 14px 0 0; margin-top: 14px; }
