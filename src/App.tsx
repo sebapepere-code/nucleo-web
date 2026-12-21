@@ -4,7 +4,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Inicio from "@/pages/Inicio";
 import Sobre from "@/pages/Sobre";
-import Portafolio, { CategoriaPortafolio, ProyectoIndividual, CATEGORIAS_ANTERIORES } from "@/pages/Portafolio";
+import Portafolio, { CategoriaPortafolio, ProyectoIndividual } from "@/pages/Portafolio";
+import { CATEGORIAS_ANTERIORES } from "@/data/portafolio";
 // Planes ocultos de la web pública. Para restaurarlos, ver src/pages/planes/README.md
 // import PlanProfesional from "@/pages/planes/PlanProfesional";
 // import PlanPro from "@/pages/planes/PlanPro";
@@ -13,7 +14,7 @@ import NotFound from "@/pages/not-found";
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
   return null;
 }
@@ -32,10 +33,10 @@ function ProyectoWrapper() {
 
 function AppRoutes() {
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div className="pagina">
       <ScrollToTop />
       <Navbar />
-      <main style={{ flex: 1 }}>
+      <main>
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/sobre" element={<Sobre />} />
