@@ -1,6 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/subidas/:n", "destination": "/api/foto?n=:n" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/panel", "headers": [
+      { "key": "x-robots-tag", "value": "noindex" },
+      { "key": "x-frame-options", "value": "DENY" }
+    ] }
   ]
 }

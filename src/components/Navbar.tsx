@@ -20,6 +20,7 @@ export function Marca() {
 export default function Navbar() {
   const { pathname } = useLocation();
   const [abierto, setAbierto] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
   const barra = useRef<HTMLElement>(null);
   const [linea, setLinea] = useState<{ d: string; x: number; y: number } | null>(null);
   const activa = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
@@ -46,9 +47,28 @@ export default function Navbar() {
     return () => window.removeEventListener("resize", medir);
   }, [pathname]);
 
+  // En celular, el menú se abre con un círculo que crece desde el punto exacto donde se tocó la barra.
+  const alternar = (e: React.MouseEvent) => {
+    if (!abierto) {
+      const r = (e.target as Element).closest("button")?.getBoundingClientRect(), el = panel.current!;
+      const [x, y] = e.clientX || e.clientY || !r ? [e.clientX, e.clientY] : [r.left + r.width / 2, r.top + r.height / 2];
+      // Primero se ubica el círculo cerrado en el punto (sin animar) y recién después crece.
+      el.classList.add("quieto");
+      el.style.setProperty("--x", `${x}px`);
+      el.style.setProperty("--y", `${y}px`);
+      void el.offsetWidth;
+      getComputedStyle(el.firstElementChild!).clipPath;
+      el.classList.remove("quieto");
+    }
+    setAbierto(!abierto);
+  };
+  const tocarBarra = (e: React.MouseEvent) => {
+    if (window.innerWidth < 900 && !(e.target as Element).closest("a")) alternar(e);
+  };
+
   return (
     <>
-      <header className="barra" ref={barra}>
+      <header className="barra" ref={barra} onClick={tocarBarra}>
         {linea && (
           <svg className="barra__antena" aria-hidden="true">
             <path d={linea.d} style={{ d: `path("${linea.d}")` } as React.CSSProperties} />
@@ -62,11 +82,13 @@ export default function Navbar() {
           ))}
         </nav>
         <Boton href={LLAMADA} flecha={false}>Agendá una llamada</Boton>
-        <button className="barra__menu" aria-label={abierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={abierto} onClick={() => setAbierto(!abierto)}><i /><i /></button>
+        <button className="barra__menu" aria-label={abierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={abierto}><i /><i /></button>
       </header>
-      <div className={`panel${abierto ? " abierto" : ""}`}>
-        {LINKS.map((l) => <Link key={l.to} to={l.to} className={activa(l.to) ? "activa" : ""} onClick={() => setAbierto(false)}>{l.label}</Link>)}
-        <Boton href={LLAMADA}>Agendá una llamada</Boton>
+      <div className={`panel${abierto ? " abierto" : ""}`} ref={panel}>
+        <div className="panel__fondo">
+          {LINKS.map((l) => <Link key={l.to} to={l.to} className={activa(l.to) ? "activa" : ""} onClick={() => setAbierto(false)}>{l.label}</Link>)}
+          <Boton href={LLAMADA}>Agendá una llamada</Boton>
+        </div>
       </div>
     </>
   );

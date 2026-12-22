@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 export const LLAMADA = "https://wa.link/z137l0";
-export const INSTAGRAM = "https://www.instagram.com/nucleoweb_uy/";
+export const INSTAGRAM = "https://www.instagram.com/joelwebs_uy/";
 
 export const Flecha = ({ diagonal = false, size = 20 }: { diagonal?: boolean; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -45,11 +45,13 @@ function Contorno() {
   return <svg ref={ref} aria-hidden="true"><path /><path /><circle r="5" /><circle r="5" /></svg>;
 }
 
-/** Marca como «visto» cada elemento .sube al entrar en pantalla. */
+/** Marca como «visto» cada elemento .sube al entrar en pantalla, y cada .aparece cuando ya se ve casi la mitad. */
 export function useAparicion(dep?: unknown) {
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visto"); io.unobserve(e.target); } }), { threshold: 0.12 });
-    document.querySelectorAll(".sube:not(.visto), .historia:not(.visto)").forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const medio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visto"); medio.unobserve(e.target); } }), { threshold: 0.45 });
+    document.querySelectorAll(".sube:not(.visto)").forEach((el) => io.observe(el));
+    document.querySelectorAll(".aparece:not(.visto)").forEach((el) => medio.observe(el));
+    return () => { io.disconnect(); medio.disconnect(); };
   }, [dep]);
 }

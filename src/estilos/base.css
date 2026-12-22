@@ -93,7 +93,7 @@ a { color: inherit; }
 .barra__menu { display: none; }
 
 @media (max-width: 899px) {
-  .barra { height: 60px; top: 10px; padding: 0 8px 0 14px; }
+  .barra { cursor: pointer; height: 60px; top: 10px; padding: 0 8px 0 14px; }
   .marca { font-size: 19px; }
   .marca img { width: 46px; height: 46px; }
   .barra__links, .barra > .btn, .barra__antena { display: none; }
@@ -101,8 +101,18 @@ a { color: inherit; }
   .barra__menu i { display: block; width: 18px; height: 2px; border-radius: 2px; background: #fff; transition: transform 0.3s var(--suave); }
   .barra__menu[aria-expanded="true"] i:first-child { transform: translateY(4px) rotate(45deg); }
   .barra__menu[aria-expanded="true"] i:last-child { transform: translateY(-4px) rotate(-45deg); }
-  .panel { position: fixed; z-index: 55; inset: 0; background: var(--noche); color: #fff; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 90px 28px 40px; visibility: hidden; opacity: 0; transform: translateY(-16px); transition: opacity 0.3s, transform 0.35s var(--suave), visibility 0s 0.35s; }
-  .panel.abierto { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  /* Dos círculos, uno detrás del otro, que crecen desde el punto tocado (--x, --y) hasta cubrir la pantalla. */
+  .panel, .panel__fondo { position: fixed; inset: 0; clip-path: circle(0 at var(--x, 90%) var(--y, 40px)); transition: clip-path 0.6s cubic-bezier(0.5, 0, 0.2, 1); }
+  .panel { z-index: 55; background: var(--cobalto); visibility: hidden; transition: clip-path 0.6s cubic-bezier(0.5, 0, 0.2, 1) 0.06s, visibility 0s 0.7s; }
+  .panel.abierto { visibility: visible; clip-path: circle(150vmax at var(--x) var(--y)); transition: clip-path 0.75s cubic-bezier(0.5, 0, 0.2, 1), visibility 0s; }
+  .panel__fondo { background: var(--noche); color: #fff; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 90px 28px 40px; }
+  .panel.abierto .panel__fondo { clip-path: circle(150vmax at var(--x) var(--y)); transition: clip-path 0.75s cubic-bezier(0.5, 0, 0.2, 1) 0.13s; }
+  .panel.quieto, .panel.quieto .panel__fondo { transition: none; }
+  .panel__fondo > * { opacity: 0; transform: translateY(26px); transition: opacity 0.2s, transform 0.2s; }
+  .panel.abierto .panel__fondo > * { opacity: 1; transform: none; transition: opacity 0.5s, transform 0.55s var(--suave); transition-delay: 0.3s; }
+  .panel.abierto .panel__fondo > :nth-child(2) { transition-delay: 0.38s; }
+  .panel.abierto .panel__fondo > :nth-child(3) { transition-delay: 0.46s; }
+  .panel.abierto .panel__fondo > :nth-child(4) { transition-delay: 0.54s; }
   .panel a:not(.btn) { font-family: var(--ancha); font-stretch: 118%; font-weight: 800; font-size: 27px; line-height: 1.2; text-decoration: none; letter-spacing: -0.02em; }
   .panel a.activa { color: var(--luz); }
   .panel .btn { margin-top: 14px; align-self: flex-start; background: var(--cobalto); }
@@ -123,4 +133,5 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .sube { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation: none !important; }
 }

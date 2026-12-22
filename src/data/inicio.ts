@@ -1,5 +1,5 @@
-/** Video de presentación (VSL). Mientras esté vacío se muestra solo la portada. */
-export const VSL = { portada: "/rediseno/portada-vsl.webp", video: "" };
+/** Video de presentación (VSL). */
+export const VSL = { portada: "/rediseno/portada-vsl.webp", video: "/video/presentacion.mp4" };
 
 export interface Testimonio { nombre: string; negocio: string; perfil: string; portada: string; web: string; /** Ruta del video editado. Vacío = solo portada. */ video: string }
 export const TESTIMONIOS: Testimonio[] = [

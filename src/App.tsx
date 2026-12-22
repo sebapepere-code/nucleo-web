@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Inicio from "@/pages/Inicio";
@@ -10,6 +10,9 @@ import { CATEGORIAS_ANTERIORES } from "@/data/portafolio";
 // import PlanProfesional from "@/pages/planes/PlanProfesional";
 // import PlanPro from "@/pages/planes/PlanPro";
 import NotFound from "@/pages/not-found";
+
+// Panel privado para editar los catálogos: se carga solo al entrar a /panel.
+const Panel = lazy(() => import("@/pages/Panel"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -32,6 +35,7 @@ function ProyectoWrapper() {
 }
 
 function AppRoutes() {
+  if (useLocation().pathname.replace(/\/$/, "") === "/panel") return <Suspense><Panel /></Suspense>;
   return (
     <div className="pagina">
       <ScrollToTop />

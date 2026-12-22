@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import Ondas from "@/components/Ondas";
 import { Boton, Flecha, LLAMADA, Play, useAparicion } from "@/components/Piezas";
 import { DESTACADOS, PASOS, TESTIMONIOS, VSL, type Testimonio } from "@/data/inicio";
 
@@ -31,11 +32,13 @@ function Hero() {
   const [viendo, setViendo] = useState(false);
   return (
     <section className="hero">
+      <Ondas />
       <div className="ancho">
         <h1>
           <span className="uno">Diseños extraordinarios.</span>
           <span className="dos">Webs que convierten.</span>
         </h1>
+        <p className="bajada hero__video-texto">En el video me presento, te cuento qué servicios ofrezco, cómo es mi proceso de trabajo y un estimado de precios.</p>
         {viendo ? (
           <div className="vsl"><video src={VSL.video} poster={VSL.portada} controls autoPlay playsInline /></div>
         ) : (
@@ -68,8 +71,9 @@ function VerTestimonio({ t, cerrar }: { t: Testimonio; cerrar: () => void }) {
   );
 }
 
-function Tarjeta({ t, i, ver }: { t: Testimonio; i: number; ver: () => void }) {
+function Tarjeta({ t, i, lugar, ver, traer }: { t: Testimonio; i: number; lugar: number; ver: () => void; traer: () => void }) {
   return (
+    <div className="giro" data-lugar={lugar} onClickCapture={(e) => { if (lugar && enGiro()) { e.preventDefault(); e.stopPropagation(); traer(); } }}>
     <article className="testi sube" style={{ "--i": i } as React.CSSProperties}>
       <img className="testi__placa" src="/rediseno/marmol.webp" alt="" loading="lazy" />
       <div className="testi__quien">
@@ -82,17 +86,21 @@ function Tarjeta({ t, i, ver }: { t: Testimonio; i: number; ver: () => void }) {
       </button>
       <a className="testi__ver" href={t.web} target="_blank" rel="noreferrer">Ver página<i><Flecha diagonal /></i></a>
     </article>
+    </div>
   );
 }
 
+/** En celular y tablet las tarjetas van apiladas y rotan; en compu se ven las tres juntas. */
+const enGiro = () => window.innerWidth < 900;
+
 function Testimonios() {
-  const fila = useRef<HTMLDivElement>(null);
+  const total = TESTIMONIOS.length;
+  const [centro, setCentro] = useState(1);
   const [abierto, setAbierto] = useState<Testimonio | null>(null);
-  // En celular arranca en la tarjeta del medio, con las otras asomando a los costados.
-  useEffect(() => {
-    const f = fila.current;
-    if (f && f.scrollWidth > f.clientWidth) f.scrollLeft = (f.scrollWidth - f.clientWidth) / 2;
-  }, []);
+  const toque = useRef<{ x: number; y: number } | null>(null);
+  const girar = (d: number) => setCentro((c) => (c + d + total) % total);
+  // 0 = adelante, 1 = atrás a la derecha, -1 = atrás a la izquierda
+  const lugar = (i: number) => { const d = (i - centro + total) % total; return d > total / 2 ? d - total : d; };
   return (
     <section className="testis">
       <svg className="testis__fondo" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -101,9 +109,21 @@ function Testimonios() {
         <path fill="#0c3c84" d="M1440 580v320h-320z" />
       </svg>
       <h2 className="titulo ancho sube">Lo que dicen<br />quienes ya tienen su web</h2>
-      <Carrusel fila={fila} tarjeta=".testi">
-        <div className="testis__fila ancho" ref={fila}>{TESTIMONIOS.map((t, i) => <Tarjeta key={t.nombre} t={t} i={i} ver={() => setAbierto(t)} />)}</div>
-      </Carrusel>
+      <div className="carrusel">
+        <div className="testis__fila ancho"
+          onTouchStart={(e) => { toque.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+          onTouchEnd={(e) => {
+            const a = toque.current, b = e.changedTouches[0];
+            toque.current = null;
+            if (!a || !enGiro()) return;
+            const dx = b.clientX - a.x;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(b.clientY - a.y) * 1.2) girar(dx < 0 ? 1 : -1);
+          }}>
+          {TESTIMONIOS.map((t, i) => <Tarjeta key={t.nombre} t={t} i={i} lugar={lugar(i)} ver={() => setAbierto(t)} traer={() => setCentro(i)} />)}
+        </div>
+        <button className="carrusel__flecha carrusel__flecha--izq" aria-label="Testimonio anterior" onClick={() => girar(-1)}><Flecha /></button>
+        <button className="carrusel__flecha" aria-label="Testimonio siguiente" onClick={() => girar(1)}><Flecha /></button>
+      </div>
       {abierto && <VerTestimonio t={abierto} cerrar={() => setAbierto(null)} />}
     </section>
   );
@@ -118,13 +138,25 @@ function Proyectos() {
   const p = DESTACADOS[tipo][n];
   const [sonido, setSonido] = useState(false);
 
+  const equipos = useRef<HTMLDivElement>(null), dentro = useRef(false);
+
+  // Los videos se cargan un poco antes, pero arrancan (desde el principio) recién al entrar a la sección.
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) setCerca(true);
-      [compu.current, celu.current].forEach((v) => v && (e.isIntersecting ? v.play().catch(() => {}) : v.pause()));
-    }, { rootMargin: "250px 0px" });
-    io.observe(zona.current!);
-    return () => io.disconnect();
+    const carga = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setCerca(true); carga.disconnect(); } }, { rootMargin: "700px 0px" });
+    carga.observe(zona.current!);
+    const entrada = new IntersectionObserver(([e]) => {
+      const vs = [compu.current, celu.current];
+      if (e.intersectionRatio >= 0.35 && !dentro.current) {
+        dentro.current = true;
+        setCerca(true);
+        vs.forEach((v) => { if (v) { v.currentTime = 0; v.play().catch(() => {}); } });
+      } else if (!e.isIntersecting && dentro.current) {
+        dentro.current = false;
+        vs.forEach((v) => v?.pause());
+      }
+    }, { threshold: [0, 0.35] });
+    entrada.observe(equipos.current!);
+    return () => { carga.disconnect(); entrada.disconnect(); };
   }, []);
 
   // El celular sigue el reloj de la compu, para que los dos recorridos vayan siempre a la par.
@@ -145,8 +177,8 @@ function Proyectos() {
     // Los recorridos con audio suenan al elegirlos; si el navegador no lo permite, siguen en silencio.
     a.muted = !p.sonido;
     setSonido(!!p.sonido);
-    a.play().catch((e) => { if (e.name !== "NotAllowedError") return; a.muted = true; setSonido(false); a.play().catch(() => {}); });
-    b.play().catch(() => {});
+    if (dentro.current) a.play().catch((e) => { if (e.name !== "NotAllowedError") return; a.muted = true; setSonido(false); a.play().catch(() => {}); });
+    if (dentro.current) b.play().catch(() => {});
     raf = requestAnimationFrame(seguir);
     return () => cancelAnimationFrame(raf);
   }, [cerca, p.slug, p.sonido]);
@@ -180,7 +212,7 @@ function Proyectos() {
             <path fill="#0849ba" d="M1400 0V600H640L934 0Z" />
             <path fill="#001435" d="M1400 330V600H860L972 372Q992 330 1040 330Z" />
           </svg>
-          <div className="equipos">
+          <div className="equipos" ref={equipos}>
             <div className="compu">
               <div className="compu__tapa"><div className="compu__pantalla"><video key={p.slug} ref={compu} {...media("compu")} aria-label={`Recorrido por la web de ${p.nombre} en computadora`} /></div></div>
               <div className="compu__base" />
@@ -266,6 +298,9 @@ function Pasos() {
 }
 
 /* ---------- 5 · Llamado final ---------- */
+/** En el orden en que aparecen. Amira va primero porque tapa el borde interno de las otras cuatro. */
+const WEBS_CIERRE = ["amira", "vanguardia", "pg", "coca", "vw"];
+
 function Cierre() {
   return (
     <section className="cierre">
@@ -274,12 +309,14 @@ function Cierre() {
         <path fill="#0849ba" d="M860 300V780H470Z" />
       </svg>
       <div className="ancho cierre__grilla">
-        <div className="sube">
-          <h2><span className="uno">Llevemos tu marca</span><span className="dos">más allá.</span></h2>
-          <p>Contame qué tenés en mente. Te digo qué web te conviene y te muestro un boceto antes de que inviertas un solo peso.</p>
-          <Boton href={LLAMADA} tipo="blanco">Quiero mi página</Boton>
+        <div className="cierre__texto">
+          <h2 className="sube"><span className="uno">Llevemos tu marca</span><span className="dos">más allá.</span></h2>
+          <p className="sube" style={{ "--i": 4 } as React.CSSProperties}>Contame qué tenés en mente. Te digo qué web te conviene y te muestro un boceto antes de que inviertas un solo peso.</p>
+          <div className="sube" style={{ "--i": 8 } as React.CSSProperties}><Boton href={LLAMADA} tipo="blanco">Quiero mi página</Boton></div>
         </div>
-        <img className="cierre__webs" src="/rediseno/webs-clientes.webp" alt="Webs diseñadas por NucleoWeb: Amira POS, Vanguardia, PG Perfumes, Coca-Cola y Volkswagen" loading="lazy" />
+        <div className="cierre__webs sube" role="img" aria-label="Webs diseñadas por NucleoWeb: Amira POS, Vanguardia, PG Perfumes, Coca-Cola y Volkswagen">
+          {WEBS_CIERRE.map((w, i) => <img key={w} className={`cierre__web cierre__web--${w}`} style={{ "--n": i } as React.CSSProperties} src={`/rediseno/cierre-${w}.webp`} alt="" width={1450} height={948} />)}
+        </div>
       </div>
     </section>
   );
