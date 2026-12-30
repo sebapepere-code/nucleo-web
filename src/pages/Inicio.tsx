@@ -228,7 +228,7 @@ function Proyectos() {
             </button>
           )}
           <Boton to="/portafolio">Ver portafolio completo</Boton>
-          <a className="visitar" href={p.web} target="_blank" rel="noreferrer">Entrar a la web de {p.nombre}</a>
+          {p.web && <a className="visitar" href={p.web} target="_blank" rel="noreferrer">Entrar a la web de {p.nombre}</a>}
         </div>
       </div>
     </section>

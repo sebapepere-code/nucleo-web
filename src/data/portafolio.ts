@@ -18,7 +18,7 @@ export const PROJECTS: Record<string, Project[]> = {
     { title: "Vanguardia", img: "/portafolio/clientes/vanguardia.webp", link: "https://vanguardia-formaciones.vercel.app/" },
     { title: "Inmobiliaria", img: "/portafolio/clientes/inmobiliaria.webp", link: "https://raz-group-bienes-raices.vercel.app/" },
     { title: "Yeni Inspira", img: "/portafolio/clientes/yeni-inspira.webp", link: "https://www.yeninspira.com/" },
-    { title: "PG Perfumes", img: "/portafolio/clientes/pg-perfumes.webp", link: "https://pg-perfumes-web.vercel.app/" },
+    { title: "PG Perfumes", img: "/portafolio/clientes/pg-perfumes.webp", link: null },
     { title: "KIN, editor de video", img: "/portafolio/clientes/kin-editor.webp", link: "https://kin-editor-landing.vercel.app/" },
     { title: "Alquimia", img: "/portafolio/clientes/alquimia.webp", link: "https://alquimia-beta.vercel.app/" },
     { title: "SK001", img: "/portafolio/clientes/sk001.webp", link: "https://sk001-web.vercel.app/" },

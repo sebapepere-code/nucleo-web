@@ -38,11 +38,12 @@ export default function Portafolio() {
           {columnas.map((c, i) => (
             <div className="columna" key={i}>
               <div className="columna__pista">
-                {[...c, ...c].map((w, j) => (
-                  <a key={j} href={w.link!} target="_blank" rel="noreferrer" tabIndex={j < c.length ? 0 : -1} aria-hidden={j >= c.length}>
-                    <img src={w.img} alt={j < c.length ? `Web de ${w.titulo}` : ""} width={960} height={540} />
-                  </a>
-                ))}
+                {[...c, ...c].map((w, j) => {
+                  const img = <img src={w.img} alt={j < c.length ? `Web de ${w.titulo}` : ""} width={960} height={540} />;
+                  return w.link
+                    ? <a key={j} href={w.link} target="_blank" rel="noreferrer" tabIndex={j < c.length ? 0 : -1} aria-hidden={j >= c.length}>{img}</a>
+                    : <span key={j} aria-hidden={j >= c.length}>{img}</span>;
+                })}
               </div>
             </div>
           ))}

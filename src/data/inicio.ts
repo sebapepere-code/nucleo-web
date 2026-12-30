@@ -9,13 +9,13 @@ export const TESTIMONIOS: Testimonio[] = [
 ];
 
 /** Cada proyecto tiene dos videos del mismo recorrido, con el mismo tiempo: /recorridos/<slug>-compu.mp4 y /recorridos/<slug>-celu.mp4 */
-export interface Destacado { slug: string; nombre: string; web: string; /** El recorrido tiene audio propio y suena al elegirlo. */ sonido?: boolean }
+export interface Destacado { slug: string; nombre: string; /** null = la web ya no está en línea: se muestra sin link. */ web: string | null; /** El recorrido tiene audio propio y suena al elegirlo. */ sonido?: boolean }
 export const DESTACADOS: Record<"clientes" | "propios", Destacado[]> = {
   clientes: [
     { slug: "amira", nombre: "Amira POS", web: "https://amira-pos-web.vercel.app/" },
     { slug: "raz", nombre: "RAZ GROUP", web: "https://raz-group-bienes-raices.vercel.app/" },
     { slug: "yeni", nombre: "Yeni Inspira", web: "https://www.yeninspira.com/" },
-    { slug: "pg", nombre: "PG Perfumes", web: "https://pg-perfumes-web.vercel.app/" },
+    { slug: "pg", nombre: "PG Perfumes", web: null },
     { slug: "vanguardia", nombre: "Vanguardia", web: "https://vanguardia-formaciones.vercel.app/" },
   ],
   propios: [
