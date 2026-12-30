@@ -123,9 +123,14 @@ export default function Panel() {
   const [editando, setEditando] = useState<Web | "nueva" | null>(null);
   const [aviso, setAviso] = useState("");
   const datos = useCatalogo(), webs = websDe(datos, cat);
+  const [pausa, setPausa] = useState("");
 
   const cargar = useCallback(async () => {
-    try { actualizarCatalogo(await pedir("")); setSesion("dentro"); } catch { setSesion("fuera"); }
+    try { actualizarCatalogo(await pedir("")); setPausa(""); setSesion("dentro"); } catch (x) {
+      // 503: la contraseña está bien, pero el almacenamiento está pausado. Se entra igual y se avisa.
+      const e = x as Error & { estado?: number };
+      if (e.estado === 503) { setPausa(e.message); setSesion("dentro"); } else setSesion("fuera");
+    }
   }, []);
   useEffect(() => {
     document.title = "Panel · NucleoWeb";
@@ -148,6 +153,7 @@ export default function Panel() {
         <button onClick={async () => { await pedir("salir", {}).catch(() => {}); setSesion("fuera"); }}>Salir</button>
       </header>
       <div className="adm-hoja">
+        {pausa && <p className="adm-error" role="alert" style={{ marginBottom: 20 }}>{pausa}</p>}
         <div className="adm-barra">
           <div className="selector" role="tablist" aria-label="Catálogos">
             {CATEGORIAS.map((c) => <button key={c.id} role="tab" aria-selected={cat === c.id} onClick={() => setCat(c.id)}>{c.nombre}</button>)}

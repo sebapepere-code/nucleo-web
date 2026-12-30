@@ -1,8 +1,15 @@
 import { randomBytes } from 'node:crypto';
-import { CATEGORIAS, catalogo, guardarCatalogo, guardarFoto } from '../servidor/datos.js';
+import { CATEGORIAS, SinAlmacen, catalogo, guardarCatalogo, guardarFoto } from '../servidor/datos.js';
 import { claveCorrecta, conSesion, cookieNueva, cookieVacia } from '../servidor/sesion.js';
 const json = (o, status = 200, h = {}) => Response.json(o, { status, headers: { 'cache-control': 'no-store', ...h } });
 const intentos = new Map();
+const protegido = f => async req => {
+  try { return await f(req); }
+  catch (e) {
+    if (e instanceof SinAlmacen) return json({ error: 'Vercel pausó el almacenamiento del panel, así que ahora no se puede guardar. Tu web sigue funcionando igual.' }, 503);
+    throw e;
+  }
+};
 
 const esFoto = v => /^\/subidas\/[a-z0-9-]{1,100}\.(webp|png|jpg)$/.test(v || '');
 function enlace(v) {
@@ -20,12 +27,12 @@ function limpiar(b, exigeFoto) {
   return { titulo, link, ...(b.img ? { img: b.img } : {}) };
 }
 
-export async function GET(req) {
+export const GET = protegido(async req => {
   if (!conSesion(req)) return json({ error: 'Entrá con tu contraseña.' }, 401);
   return json(await catalogo());
-}
+});
 
-export async function POST(req) {
+export const POST = protegido(async req => {
   const a = new URL(req.url).searchParams.get('a');
   const origen = req.headers.get('origin');
   if (origen && new URL(origen).host !== (req.headers.get('x-forwarded-host') || req.headers.get('host'))) return json({ error: 'Origen no permitido.' }, 403);
@@ -78,4 +85,4 @@ export async function POST(req) {
     } else return json({ error: 'Acción desconocida.' }, 404);
   } catch (e) { if (typeof e === 'string') return json({ error: e }, 422); throw e; }
   return json(await guardarCatalogo(d));
-}
+});

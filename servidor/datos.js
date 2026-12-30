@@ -2,13 +2,20 @@
 // En Vercel usa un Blob privado; en la compu, la carpeta .datos (no se sube al repo).
 const enNube = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 const CATALOGO = 'catalogo.json';
+/** El almacenamiento no responde (por ejemplo, Vercel lo pausa 30 días si se pasa el límite del plan gratis). */
+export class SinAlmacen extends Error {}
+const nube = async tarea => {
+  try { return await tarea(await import('@vercel/blob')); }
+  catch (e) { console.error('Almacenamiento no disponible:', e?.message); throw new SinAlmacen(e?.message, { cause: e }); }
+};
 export const CATEGORIAS = ['clientes', 'proyectos-propios', 'propuestas'];
 
 async function leer(ruta) {
   if (enNube()) {
-    const { get } = await import('@vercel/blob');
-    const r = await get(ruta, { access: 'private', useCache: false });
-    return r && r.stream ? Buffer.from(await new Response(r.stream).arrayBuffer()) : null;
+    return nube(async ({ get }) => {
+      const r = await get(ruta, { access: 'private', useCache: false });
+      return r && r.stream ? Buffer.from(await new Response(r.stream).arrayBuffer()) : null;
+    });
   }
   if (process.env.VERCEL) return null; // publicada, pero todavía sin almacenamiento conectado
   const fs = await import('node:fs/promises');
@@ -16,8 +23,7 @@ async function leer(ruta) {
 }
 async function escribir(ruta, cuerpo, tipo) {
   if (enNube()) {
-    const { put } = await import('@vercel/blob');
-    await put(ruta, cuerpo, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: tipo });
+    await nube(({ put }) => put(ruta, cuerpo, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: tipo }));
     return;
   }
   if (process.env.VERCEL) throw new Error('Falta conectar el almacenamiento (Blob).');
