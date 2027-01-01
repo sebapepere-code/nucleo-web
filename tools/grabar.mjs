@@ -34,6 +34,8 @@ R.paso=async dt=>{R.t+=dt;for(const [i,x] of [...R.tm])if(x.en<=R.t&&R.tm.has(i)
 })()`;
 
 const EAGER = `document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')`;
+// Con `calentar: true` en el guion, recorre la página antes de grabar para que mapas e imágenes ya estén cargados.
+const calentar = async p => { if (!guion.calentar) return; const h = await p.ev('document.documentElement.scrollHeight'); for (let y = 0; y < h; y += 500) { await p.ev(`scrollTo({top:${y},behavior:'instant'})`); await sleep(350); } await p.ev(`scrollTo({top:0,behavior:'instant'})`); await sleep(1500); };
 const suave = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
 async function grabar(b, tipo) {
@@ -41,7 +43,7 @@ async function grabar(b, tipo) {
   const p = await b.pagina(compu ? 1360 : 390, compu ? 850 : 844, { movil: !compu, escala: compu ? 1 : 1.25 });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: RELOJ });
   await p.ir(guion.url, guion.espera ?? 6000);
-  await p.ev(EAGER); await sleep(2500);
+  await p.ev(EAGER); await sleep(2500); await calentar(p);
   await p.ev(`document.documentElement.style.scrollBehavior='auto';__r.fijar();document.getAnimations().forEach(a=>{const e=a.effect?.getComputedTiming().endTime;if(e!==undefined&&e!==Infinity&&a.currentTime>=e){}});scrollTo(0,0)`);
   const archivo = `${SALIDA}/${slug}-${tipo}`;
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', `${FPS}`, '-i', '-', '-vf', compu ? 'scale=1200:-2' : 'scale=390:-2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', compu ? '25' : '24', '-pix_fmt', 'yuv420p', '-g', '50', '-movflags', '+faststart', prueba ? `${archivo}-prueba.mp4` : `${archivo}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -72,7 +74,7 @@ async function grabar(b, tipo) {
     } else if (paso.abrir) {
       // Cambia de página fuera de cámara: el corte dura lo mismo en los dos videos.
       await p.ir(paso.abrir, paso.espera ?? 4000);
-      await p.ev(EAGER); await sleep(2000);
+      await p.ev(EAGER); await sleep(2000); await calentar(p);
       await p.ev(`document.documentElement.style.scrollBehavior='auto';__r.fijar();scrollTo(0,0)`);
       await cuadros(seg);
     } else if (paso.js) { await p.ev(v(paso.js)); await cuadros(seg); }

@@ -28,7 +28,7 @@ export default function Footer() {
             <a href="https://tiktok.com/@nucleoweb" target="_blank" rel="noreferrer">TikTok</a>
           </nav>
         </div>
-        <p className="pie__legal">© 2026 NucleoWeb. Todos los derechos reservados.</p>
+        <p className="pie__legal">© 2027 NucleoWeb. Todos los derechos reservados.</p>
       </div>
     </footer>
   );

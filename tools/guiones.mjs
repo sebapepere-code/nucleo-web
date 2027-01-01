@@ -1,7 +1,9 @@
 // Guion de cada recorrido: el mismo orden y los mismos segundos para compu y celular.
 // ir: baja hasta un selector o altura · clic: toca algo · abrir: cambia de página · sin nada: espera.
 // Un valor { compu, celu } permite apuntar distinto en cada pantalla sin cambiar el tiempo.
-const RAZ = 'https://raz-group-bienes-raices.vercel.app';
+const RAZ = 'https://raz-group-nueva.vercel.app';
+const PE = 'https://perfumes-arabes-kohl.vercel.app';
+const KI = 'https://kin-editor-landing.vercel.app';
 const PG = 'https://pg-perfumes-web.vercel.app';
 const VW = 'https://volkswagen-uy-web.vercel.app';
 const MO = 'https://monster-energy-web-eta.vercel.app';
@@ -19,14 +21,35 @@ export const GUIONES = {
     { ir: '#precio', seg: 1.8 }, { seg: 0.8 }, { clic: ['#precio button', 'Uruguay'], seg: 1.8 },
     { ir: '#empezar', seg: 2 }, { seg: 1.8 },
   ] },
-  raz: { url: RAZ + '/', espera: 8000, pasos: [
-    { seg: 2.2 },
-    { ir: '#propiedades', seg: 1.6 }, { seg: 1 },
-    { ir: '#procesos', seg: 1.6 }, { seg: 1 },
-    { abrir: RAZ + '/propiedades', seg: 1.2 }, { ir: { compu: 480, celu: 620 }, seg: 1.8 }, { seg: 1 }, { ir: { compu: 1250, celu: 1500 }, seg: 1.6 },
-    { abrir: RAZ + '/propiedades/patios-rodo-2dorm', seg: 1.8 }, { ir: 620, seg: 1.8 }, { seg: 0.8 },
-    { abrir: RAZ + '/servicios', seg: 1 }, { ir: '#procesos', seg: 1.6 },
-    { seg: 0.5 }, { clic: ['button', 'Comprar'], seg: 1.5 }, { clic: ['button', 'Alquilar'], seg: 1.5 }, { clic: ['button', 'Invertir'], seg: 1.7 },
+  raz: { url: RAZ + '/', espera: 9000, calentar: true, pasos: [
+    { seg: 2.6 },
+    { ir: ['h2', 'Propiedades destacadas'], dy: -40, seg: 1.8 }, { seg: 1.4 },
+    { ir: ['h2', 'El proceso'], dy: -40, seg: 1.8 }, { seg: 0.6 }, { clic: ['button', 'Comprar'], seg: 1.4 }, { clic: ['button', 'Invertir'], seg: 1.4 },
+    { ir: ['h2', 'Mapa de propiedades'], dy: -30, seg: 2 }, { seg: 1.8 },
+    { abrir: RAZ + '/propiedades', espera: 6000, seg: 1.8 }, { ir: { compu: 480, celu: 560 }, seg: 1.8 }, { seg: 1 }, { ir: { compu: 1200, celu: 1500 }, seg: 1.8 }, { seg: 0.6 },
+    { abrir: RAZ + '/propiedades/patios-rodo-2dorm', espera: 6000, seg: 2 }, { ir: 620, seg: 1.8 }, { seg: 1.2 },
+  ] },
+  venhux: { url: 'https://venhux-web.vercel.app/', pasos: [
+    { seg: 2.6 },
+    { ir: '#servicios', seg: 1.8 }, { seg: 1.4 },
+    { ir: '#packs', seg: 1.9 }, { clic: '.pk[data-i="0"]', seg: 1.5 }, { clic: '.pk[data-i="2"]', seg: 1.5 }, { clic: '.pk[data-i="3"]', seg: 1.7 },
+    { ir: '#catalogo', seg: 1.9 }, { seg: 0.8 }, { clic: ['#filtros button', 'Carteles'], seg: 1.4 }, { clic: ['#filtros button', 'Todos'], seg: 1.4 },
+    { ir: '#empresa', seg: 1.9 }, { seg: 1.4 }, { ir: '#contacto', seg: 1.7 }, { seg: 1.2 },
+  ] },
+  perfumes: { url: PE + '/', pasos: [
+    { seg: 2.6 },
+    { ir: '#catalogo', seg: 1.8 }, { seg: 1.6 },
+    { ir: '#diferenciales', seg: 1.7 }, { seg: 1 }, { ir: '#alquimia', seg: 1.8 }, { seg: 1.4 },
+    { abrir: PE + '/catalogo.html', seg: 1.8 }, { ir: { compu: 620, celu: 620 }, seg: 1.8 }, { seg: 0.8 }, { ir: { compu: 1350, celu: 1500 }, seg: 1.8 }, { seg: 0.8 },
+    { abrir: PE + '/khamrah.html', seg: 2.4 }, { ir: { compu: 500, celu: 700 }, seg: 1.8 }, { seg: 1.2 },
+    { abrir: PE + '/nosotros.html', seg: 1.8 }, { ir: { compu: 650, celu: 700 }, seg: 1.8 }, { seg: 1 },
+  ] },
+  kin: { url: KI + '/', pasos: [
+    { seg: 2.6 },
+    { ir: '#trabajos', seg: 1.8 }, { seg: 2.8 },
+    { ir: '#clientes', seg: 1.8 }, { seg: 1.4 }, { ir: '#proceso', seg: 1.8 }, { seg: 1.8 },
+    { ir: '#faq', seg: 1.7 }, { clic: '.faq__q', seg: 1.6 }, { ir: '#contacto', seg: 1.7 }, { seg: 1 },
+    { abrir: KI + '/portafolio.html', seg: 2 }, { ir: { compu: 500, celu: 560 }, seg: 1.8 }, { seg: 1.6 },
   ] },
   yeni: { url: 'https://www.yeninspira.com/', pasos: [
     { seg: 2.6 },

@@ -4,7 +4,7 @@ export const VSL = { portada: "/rediseno/portada-vsl.webp", video: "/video/prese
 export interface Testimonio { nombre: string; negocio: string; perfil: string; portada: string; web: string; /** Ruta del video editado. Vacío = solo portada. */ video: string }
 export const TESTIMONIOS: Testimonio[] = [
   { nombre: "Santiago", negocio: "Marca de ropa SK", perfil: "/rediseno/perfil-santiago.webp", portada: "/rediseno/testi-santiago.webp", web: "https://sk001-web.vercel.app/", video: "/testimonios/santiago.mp4" },
-  { nombre: "Edda Razquin", negocio: "Inmobiliaria RAZ GROUP", perfil: "/rediseno/perfil-edda.webp", portada: "/rediseno/testi-edda.webp", web: "https://raz-group-bienes-raices.vercel.app/", video: "/testimonios/edda.mp4" },
+  { nombre: "Edda Razquin", negocio: "Inmobiliaria RAZ GROUP", perfil: "/rediseno/perfil-edda.webp", portada: "/rediseno/testi-edda.webp", web: "https://raz-group-nueva.vercel.app/", video: "/testimonios/edda.mp4" },
   { nombre: "Ángela", negocio: "Alquimia, juegos de mesa", perfil: "/rediseno/perfil-angela.webp", portada: "/rediseno/testi-angela.webp", web: "https://alquimia-beta.vercel.app/", video: "/testimonios/angela.mp4" },
 ];
 
@@ -12,10 +12,11 @@ export const TESTIMONIOS: Testimonio[] = [
 export interface Destacado { slug: string; nombre: string; /** null = la web ya no está en línea: se muestra sin link. */ web: string | null; /** El recorrido tiene audio propio y suena al elegirlo. */ sonido?: boolean }
 export const DESTACADOS: Record<"clientes" | "propios", Destacado[]> = {
   clientes: [
+    { slug: "raz", nombre: "RAZ GROUP", web: "https://raz-group-nueva.vercel.app/" },
     { slug: "amira", nombre: "Amira POS", web: "https://amira-pos-web.vercel.app/" },
-    { slug: "raz", nombre: "RAZ GROUP", web: "https://raz-group-bienes-raices.vercel.app/" },
+    { slug: "perfumes", nombre: "Perfumes árabes", web: "https://perfumes-arabes-kohl.vercel.app/" },
+    { slug: "venhux", nombre: "Venhux", web: "https://venhux-web.vercel.app/" },
     { slug: "yeni", nombre: "Yeni Inspira", web: "https://www.yeninspira.com/" },
-    { slug: "pg", nombre: "PG Perfumes", web: null },
     { slug: "vanguardia", nombre: "Vanguardia", web: "https://vanguardia-formaciones.vercel.app/" },
   ],
   propios: [

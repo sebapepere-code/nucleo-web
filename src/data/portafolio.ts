@@ -16,19 +16,19 @@ export interface Project {
 
 export const PROJECTS: Record<string, Project[]> = {
   clientes: [
+    { title: "Inmobiliaria", img: "/portafolio/clientes/inmobiliaria.webp", link: "https://raz-group-nueva.vercel.app/" },
     { title: "Amira POS", img: "/portafolio/clientes/amira.webp", link: "https://amira-pos-web.vercel.app/" },
+    { title: "Perfumes árabes", img: "/portafolio/clientes/perfumes-arabes.webp", link: "https://perfumes-arabes-kohl.vercel.app/" },
+    { title: "Venhux", img: "/portafolio/clientes/venhux.webp", link: "https://venhux-web.vercel.app/" },
     { title: "Vanguardia", img: "/portafolio/clientes/vanguardia.webp", link: "https://vanguardia-formaciones.vercel.app/" },
-    { title: "Inmobiliaria", img: "/portafolio/clientes/inmobiliaria.webp", link: "https://raz-group-bienes-raices.vercel.app/" },
     { title: "Yeni Inspira", img: "/portafolio/clientes/yeni-inspira.webp", link: "https://www.yeninspira.com/" },
     { title: "PG Perfumes", img: "/portafolio/clientes/pg-perfumes.webp", link: null },
     { title: "KIN, editor de video", img: "/portafolio/clientes/kin-editor.webp", link: "https://kin-editor-landing.vercel.app/" },
     { title: "Alquimia", img: "/portafolio/clientes/alquimia.webp", link: "https://alquimia-beta.vercel.app/" },
     { title: "SK001", img: "/portafolio/clientes/sk001.webp", link: "https://sk001-web.vercel.app/" },
     { title: "Brandon Martínez", img: "/portafolio/clientes/brandon-martinez.webp", link: "https://brandon-martinez-web.vercel.app/" },
-    { title: "Venhux", img: "/portafolio/clientes/venhux.webp", link: "https://venhux-web.vercel.app/" },
     { title: "Gimnasio Esparta", img: "/portafolio/clientes/gimnasio-esparta.webp", link: "https://gimnasio-esparta.vercel.app/" },
     { title: "Neumáticos", img: "/portafolio/clientes/neumaticos.webp", link: "https://neumaticos-bigbang.vercel.app/" },
-    { title: "Perfumes árabes", img: "/portafolio/clientes/perfumes-arabes.webp", link: "https://perfumes-arabes-kohl.vercel.app/" },
     { title: "Barbería", img: "/portafolio/landing-pages/barberia.png", link: "https://asset-organizer-sebapepere.replit.app/", oculto: true },
   ],
   "proyectos-propios": [

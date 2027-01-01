@@ -9,8 +9,8 @@ import { CATEGORY_META, type AnalisisBloque } from "@/data/portafolio";
 
 /** Webs de las columnas inclinadas de la presentación. */
 const COLUMNAS = [
-  ["clientes/amira", "proyectos-propios/volkswagen", "clientes/inmobiliaria", "proyectos-propios/doritos", "clientes/pg-perfumes", "proyectos-propios/monster"],
-  ["proyectos-propios/coca-cola", "clientes/vanguardia", "proyectos-propios/ford", "clientes/alquimia", "proyectos-propios/jbl", "clientes/sk001"],
+  ["clientes/amira", "proyectos-propios/volkswagen", "clientes/inmobiliaria", "proyectos-propios/lamborghini", "clientes/pg-perfumes", "proyectos-propios/logitech-g"],
+  ["proyectos-propios/xlizzard", "clientes/vanguardia", "clientes/venhux", "clientes/alquimia", "proyectos-propios/desvelo", "clientes/sk001"],
 ];
 
 const FORMAS = [
@@ -33,7 +33,7 @@ export default function Portafolio() {
           <path fill="none" stroke="#02b5fb" strokeWidth="5" vectorEffect="non-scaling-stroke" d="M868 0L548 860" />
         </svg>
         <div className="porta__texto ancho">
-          <h1 className="titulo sube"><span>Más de 130 webs.</span><span>Ninguna igual</span><span>a otra.</span></h1>
+          <h1 className="titulo sube"><span>Más de 150 webs.</span><span>Con diseños</span><span>diferenciales.</span></h1>
           <p className="bajada sube" style={{ "--i": 2 } as React.CSSProperties}>Acá reuní las mejores, desde proyectos de clientes hasta proyectos propios.</p>
           <div className="sube" style={{ "--i": 4 } as React.CSSProperties}><a className="btn" href="#formas">Ver webs<span className="flecha"><Flecha /></span></a></div>
         </div>
@@ -45,7 +45,7 @@ export default function Portafolio() {
                   const img = <img src={w.img} alt={j < c.length ? `Web de ${w.titulo}` : ""} width={960} height={540} />;
                   return w.link
                     ? <a key={j} href={w.link} target="_blank" rel="noreferrer" tabIndex={j < c.length ? 0 : -1} aria-hidden={j >= c.length}>{img}</a>
-                    : <span key={j} aria-hidden={j >= c.length}>{img}</span>;
+                    : <Link key={j} to={`/portafolio/${w.ficha ?? w.id.split("/")[0]}`} tabIndex={j < c.length ? 0 : -1} aria-hidden={j >= c.length}>{img}</Link>;
                 })}
               </div>
             </div>
