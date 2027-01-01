@@ -180,7 +180,7 @@ const CLIENTES: Record<string, Cliente> = {
 const TONOS: Record<string, [tono: string, clara?: true]> = {
   "bauti-editor": ["#101418"], "ari-marasco": ["#8a1f3d"], decita: ["#5c0f2c"], "ajedrez-con-kevin": ["#123a6b"],
   torhild: ["#61001e"], fragmentos: ["#3d4430"], parriwatt: ["#27435a"], alfawine: ["#6b1019"], "tiny-house-uruguay": ["#3d3938"], qaya: ["#11626d"], voraz: ["#3f542b"],
-  karumbe: ["#0b3f82"], "paradox-effects": ["#c4121c"], "fiore-en-jaque": ["#1b543b"], "tu-cuento": ["#4b2a9b"], tabano: ["#c94a05"], rubrum: ["#8e1b17"], "gog-masks": ["#7a0a46"],
+  karumbe: ["#0b3f82"], "paradox-effects": ["#c4121c"], "fiore-en-jaque": ["#1b543b"], "tu-cuento": ["#4b2a9b"], tabano: ["#c94a05"], rubrum: ["#8e1b17"], "gog-masks": ["#7a0a46"], location: ["#7a1a1c"], "dos-amigos": ["#c24a00"],
 };
 
 export function detalleDe(id: string): Detalle | undefined {

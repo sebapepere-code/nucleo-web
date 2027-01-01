@@ -38,33 +38,34 @@ export const PROJECTS: Record<string, Project[]> = {
     PROPIOS_NUEVOS.xlizzard,
     { title: "Monster Energy", img: "/portafolio/proyectos-propios/monster.webp", link: "https://monster-energy-web-eta.vercel.app/" },
     PROPIOS_NUEVOS["logitech-g"],
+    PROPIOS_NUEVOS.redragon,
+    PROPIOS_NUEVOS.kitkat,
+    PROPIOS_NUEVOS.grido,
+    { title: "Spreen x GIGA", img: "/portafolio/proyectos-propios/spreen-giga.webp", link: "https://giga-landing-mocha.vercel.app/" },
     { title: "Doritos", img: "/portafolio/proyectos-propios/doritos.webp", link: "https://doritos-web.vercel.app/" },
     PROPIOS_NUEVOS.nintendo,
-    { title: "JBL", img: "/portafolio/proyectos-propios/jbl.webp", link: "https://jbl-uruguay-web.vercel.app/" },
-    PROPIOS_NUEVOS.lenovo,
-    { title: "Coca-Cola", img: "/portafolio/proyectos-propios/coca-cola.webp", link: "https://coca-cola-uy-web.vercel.app/" },
     PROPIOS_NUEVOS.malambo,
     PROPIOS_NUEVOS.nevado,
     PROPIOS_NUEVOS.muda,
-    { title: "Spreen x GIGA", img: "/portafolio/proyectos-propios/spreen-giga.webp", link: "https://giga-landing-mocha.vercel.app/" },
+    PROPIOS_NUEVOS.lenovo,
+    PROPIOS_NUEVOS.oreo,
+    { title: "Milka", img: "/portafolio/proyectos-propios/milka.webp", link: "https://milka-web.vercel.app/" },
+    { title: "Lay's", img: "/portafolio/proyectos-propios/lays.webp", link: "https://lays-web.vercel.app/" },
+    { title: "AdeS", img: "/portafolio/proyectos-propios/ades.webp", link: "https://ades-web.vercel.app/" },
+    { title: "JBL", img: "/portafolio/proyectos-propios/jbl.webp", link: "https://jbl-uruguay-web.vercel.app/" },
+    { title: "Coca-Cola", img: "/portafolio/proyectos-propios/coca-cola.webp", link: "https://coca-cola-uy-web.vercel.app/" },
     { title: "Ford", img: "/portafolio/proyectos-propios/ford.webp", link: "https://ford-uruguay-web.vercel.app/" },
     PROPIOS_NUEVOS["rog-strix"],
     { title: "Pringles", img: "/portafolio/proyectos-propios/pringles.webp", link: "https://pringles-web.vercel.app/" },
-    PROPIOS_NUEVOS.oreo,
     { title: "Nutella", img: "/portafolio/proyectos-propios/nutella.webp", link: "https://nutella-web.vercel.app/" },
-    PROPIOS_NUEVOS.grido,
     { title: "McDonald's", img: "/portafolio/proyectos-propios/mcdonalds.webp", link: "https://mcdonalds-uy-web.vercel.app/" },
     PROPIOS_NUEVOS.afnan,
     { title: "Red Bull", img: "/portafolio/proyectos-propios/red-bull.webp", link: "https://redbull-web-omega.vercel.app/" },
-    PROPIOS_NUEVOS.redragon,
     { title: "Messi x MÁS+", img: "/portafolio/proyectos-propios/mas-by-messi.webp", link: "https://mas-by-messi-web.vercel.app/" },
-    PROPIOS_NUEVOS.kitkat,
     { title: "Nike Jordan", img: "/portafolio/proyectos-propios/nike-jordan.webp", link: "https://nike-jordan-web.vercel.app/" },
     { title: "PUMA", img: "/portafolio/proyectos-propios/puma.webp", link: "https://puma-uy-web.vercel.app/" },
     { title: "BMW", img: "/portafolio/proyectos-propios/bmw.webp", link: "https://bmw-uruguay-web.vercel.app/" },
     { title: "Rolex", img: "/portafolio/proyectos-propios/rolex.webp", link: "https://rolex-web-seven.vercel.app/" },
-    { title: "Milka", img: "/portafolio/proyectos-propios/milka.webp", link: "https://milka-web.vercel.app/" },
-    { title: "Lay's", img: "/portafolio/proyectos-propios/lays.webp", link: "https://lays-web.vercel.app/" },
     { title: "Gymshark", img: "/portafolio/proyectos-propios/gymshark.webp", link: "https://gymshark-web.vercel.app/" },
     { title: "CR7 Underwear", img: "/portafolio/proyectos-propios/cr7-underwear.webp", link: "https://cr7-underwear-web.vercel.app/" },
     { title: "Subway", img: "/portafolio/proyectos-propios/subway.webp", link: "https://subway-uy-web.vercel.app/" },
@@ -75,7 +76,6 @@ export const PROJECTS: Record<string, Project[]> = {
     { title: "AuronPlay x AuronHouse", img: "/portafolio/proyectos-propios/auronhouse.webp", link: "https://auronhouse-web.vercel.app/" },
     { title: "Robleis x RBLS", img: "/portafolio/proyectos-propios/rbls.webp", link: "https://rbls-web.vercel.app/" },
     { title: "DJMaRiiO, perfume", img: "/portafolio/proyectos-propios/djmariio.webp", link: "https://djmariio-web.vercel.app/", oculto: true },
-    { title: "AdeS", img: "/portafolio/proyectos-propios/ades.webp", link: "https://ades-web.vercel.app/" },
     { title: "Garoto", img: "/portafolio/proyectos-propios/garoto.webp", link: "https://garoto-web.vercel.app/" },
     { title: "Starbucks", img: "/portafolio/proyectos-propios/starbucks.webp", link: "https://starbuks-psi.vercel.app/", desktopOnly: true },
     { title: "Jordi x INVICTO", img: "/portafolio/proyectos-propios/invicto.webp", link: "https://jordi-segues-landing.vercel.app/" },
@@ -138,7 +138,8 @@ export interface Propuesta {
   directa?: boolean;
 }
 
-export const PROPUESTAS: Propuesta[] = [
+/** Las primeras que hice: van al final del listado. */
+const PROPUESTAS_ANTERIORES: Propuesta[] = [
   {
     slug: "decita",
     nombre: "DeCita",
@@ -279,9 +280,10 @@ export const PROPUESTAS: Propuesta[] = [
       },
     ],
   },
-  // GOG queda en espera hasta que Joel la confirme.
-  ...PROPUESTAS_MARCAS.filter((p) => p.slug !== "gog-masks"),
 ];
+
+// GOG queda en espera hasta que Joel la confirme.
+export const PROPUESTAS: Propuesta[] = [...PROPUESTAS_MARCAS.filter((p) => p.slug !== "gog-masks"), ...PROPUESTAS_ANTERIORES];
 
 export const propuestaBySlug = (slug: string) => PROPUESTAS.find((p) => p.slug === slug);
 export const propuestaPortada = (slug: string) => `/portafolio/propuestas/${slug}/portada.webp`;

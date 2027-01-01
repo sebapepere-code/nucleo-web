@@ -56,7 +56,7 @@
 .cabeza__grilla { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: center; min-height: 360px; padding-bottom: 46px; }
 .cabeza h1 { margin: 10px 0 16px; font-size: clamp(32px, 4.5vw, 62px); }
 .cabeza .bajada { max-width: 560px; color: inherit; }
-.cabeza__forma { justify-self: end; width: min(100%, 460px); margin-bottom: -70px; filter: drop-shadow(0 30px 24px rgba(0, 10, 34, 0.42)); animation: forma-entra 0.9s var(--suave) both; }
+.cabeza__forma { justify-self: end; width: min(100%, 460px); margin-bottom: -26px; filter: drop-shadow(0 30px 24px rgba(0, 10, 34, 0.42)); animation: forma-entra 0.9s var(--suave) both; }
 @keyframes forma-entra { from { opacity: 0; transform: translateY(60px) rotate(5deg) scale(0.94); } }
 .muestras, .tarjetas { padding-top: 64px; padding-bottom: 120px; }
 
@@ -231,8 +231,8 @@
   .ficha__voz { padding-bottom: 0; }
   .ficha__portada { padding: 96px 0 60px; }
   .cabeza { padding-top: 92px; }
-  .cabeza__grilla { gap: 8px; min-height: 0; padding-bottom: 20px; }
-  .cabeza__forma { justify-self: center; width: min(74vw, 340px); margin-bottom: -50px; }
+  .cabeza__grilla { gap: 24px; min-height: 0; padding-bottom: 20px; }
+  .cabeza__forma { justify-self: center; width: min(74vw, 340px); margin-bottom: -14px; }
   .muestras, .tarjetas { padding-top: 40px; padding-bottom: 84px; }
   .sobre1__grilla, .sobre2__grilla, .sobre3__grilla, .sobre4__grilla { grid-template-columns: minmax(0, 1fr); }
   .sobre1 { padding: 104px 0 0; }
