@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { Boton, Flecha, LLAMADA, useAparicion } from "@/components/Piezas";
+import { Play, VerTestimonio, useTestimonio } from "@/components/Video";
 import { useCatalogo, useWebs, websDe, type Categoria, type Web } from "@/data/catalogo";
-import { CATEGORY_META, propuestaBySlug, propuestaPerfil } from "@/data/portafolio";
+import { detalleDe, type Detalle } from "@/data/detalles";
+import { TESTIMONIOS } from "@/data/inicio";
+import { CATEGORY_META, type AnalisisBloque } from "@/data/portafolio";
 
 /** Webs de las columnas inclinadas de la presentación. */
 const COLUMNAS = [
@@ -96,15 +99,27 @@ function Aviso({ tipo, cerrar }: { tipo: Exclude<AvisoTipo, null>; cerrar: () =>
   );
 }
 
+/** Tarjeta grande de clientes y propuestas: el color de la marca, su nombre y la web asomando. */
+function TarjetaProyecto({ w }: { w: Web }) {
+  const d = detalleDe(w.ficha!)!;
+  return (
+    <Link className={`muestra${d.clara ? " muestra--clara" : ""}`} to={`/portafolio/${w.ficha}`} style={{ "--tono": d.tono } as React.CSSProperties}>
+      <span className="muestra__texto">
+        <span><b>{w.titulo}</b><small>{d.rubro}</small></span>
+        <i><Flecha size={20} /></i>
+      </span>
+      <span className="muestra__web"><img src={w.img} alt="" width={1366} height={768} loading="lazy" /></span>
+    </Link>
+  );
+}
+
 function TarjetaWeb({ w, avisar }: { w: Web; avisar: (t: AvisoTipo) => void }) {
   const interior = (
     <>
       <span className="tarjeta__img"><img src={w.img} alt="" width={960} height={540} loading="lazy" /></span>
-      <span className="tarjeta__pie"><b>{w.titulo}</b>{w.link && <i><Flecha diagonal={!w.ficha} size={18} /></i>}</span>
-      {(w.rubro || w.base?.comingSoon) && <small>{w.rubro ?? "Próximamente"}</small>}
+      <span className="tarjeta__pie"><b>{w.titulo}</b>{w.base?.comingSoon ? <small>Próximamente</small> : w.link && <i><Flecha diagonal size={18} /></i>}</span>
     </>
   );
-  if (w.ficha) return <Link className="tarjeta" to={`/portafolio/propuestas/${w.ficha}`}>{interior}</Link>;
   if (!w.link) return <div className="tarjeta">{interior}</div>;
   if (w.base?.enActualizacion) return <button className="tarjeta" onClick={() => avisar("actualizacion")}>{interior}</button>;
   return (
@@ -119,65 +134,145 @@ export function CategoriaPortafolio({ categoria }: { categoria: string }) {
   return <Listado key={categoria} categoria={categoria as Categoria} />;
 }
 
+const FORMA: Record<Categoria, string> = { clientes: "clientes", "proyectos-propios": "propios", propuestas: "propuestas" };
+
 function Listado({ categoria }: { categoria: Categoria }) {
   const [aviso, setAviso] = useState<AvisoTipo>(null);
   const webs = useWebs(categoria), meta = CATEGORY_META[categoria];
   useAparicion(webs.map((w) => w.id).join());
   return (
-    <section className="listado">
-      <div className="ancho">
-        <Volver to="/portafolio">Portafolio</Volver>
-        <h1 className="titulo sube">{meta.title}</h1>
-        <p className="bajada listado__bajada sube" style={{ "--i": 1 } as React.CSSProperties}>{meta.description}</p>
-        <div className="tarjetas">
-          {webs.map((w, i) => <div className="sube" key={w.id} style={{ "--i": i % 2 } as React.CSSProperties}><TarjetaWeb w={w} avisar={setAviso} /></div>)}
+    <section>
+      <header className={`cabeza cabeza--${FORMA[categoria]}`}>
+        <svg className="cabeza__fondo" viewBox="0 0 1440 460" preserveAspectRatio="none" aria-hidden="true"><path d="M960 0H1440V460H770Z" /><path d="M1440 150V460H1235Z" /></svg>
+        <div className="ancho cabeza__grilla">
+          <div>
+            <Volver to="/portafolio">Portafolio</Volver>
+            <h1 className="titulo">{meta.title}</h1>
+            <p className="bajada">{meta.description}</p>
+          </div>
+          <img className="cabeza__forma" src={`/rediseno/forma-${FORMA[categoria]}.webp`} alt="" />
         </div>
+      </header>
+      <div className={`ancho ${categoria === "proyectos-propios" ? "tarjetas" : "muestras"}`}>
+        {webs.map((w, i) => (
+          <div className="sube" key={w.id} style={{ "--i": i % 2 } as React.CSSProperties}>
+            {w.ficha && detalleDe(w.ficha) ? <TarjetaProyecto w={w} /> : <TarjetaWeb w={w} avisar={setAviso} />}
+          </div>
+        ))}
       </div>
       {aviso && <Aviso tipo={aviso} cerrar={() => setAviso(null)} />}
     </section>
   );
 }
 
-/* ---------- Ficha de una propuesta ---------- */
-export function ProyectoIndividual({ categoria, proyecto }: { categoria: string; proyecto: string }) {
-  const p = categoria === "propuestas" ? propuestaBySlug(proyecto) : undefined;
-  const w = useWebs("propuestas").find((x) => x.id === `propuestas/${proyecto}`);
-  if (!p || p.directa || !w) return <Navigate to={CATEGORY_META[categoria] ? `/portafolio/${categoria}` : "/portafolio"} replace />;
+/* ---------- Página de un cliente o de una propuesta ---------- */
+/** La web en una compu y un celular. Si tiene recorrido grabado, se ve en movimiento. */
+function Equipos({ d, img, titulo }: { d: Detalle; img: string; titulo: string }) {
+  const quieto = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const medio = (tipo: "compu" | "celu", foto: string, alt: string) => d.recorrido && !quieto
+    ? <video src={`/recorridos/${d.recorrido}-${tipo}.mp4`} poster={`/recorridos/${d.recorrido}-${tipo}.webp`} autoPlay muted loop playsInline aria-label={alt} />
+    : <img src={foto} alt={alt} />;
   return (
-    <article className="ficha">
-      <div className="ancho">
-        <Volver to="/portafolio/propuestas">Propuestas</Volver>
-        <h1 className="titulo">{w.titulo}</h1>
-        <p className="ficha__datos">{p.rubro} · <a href={p.instagram} target="_blank" rel="noreferrer"><b>{p.handle}</b></a></p>
-        <p className="ficha__bajada">{p.resumen}</p>
-        <div className="ficha__medios">
-          <a className="tarjeta" href={w.link!} target="_blank" rel="noreferrer">
-            <span className="tarjeta__img"><img src={w.img} alt={`Web diseñada para ${w.titulo}`} width={960} height={540} /></span>
-            <span className="tarjeta__pie"><b>Ver la web</b><i><Flecha diagonal size={18} /></i></span>
-          </a>
-          <a className="tarjeta" href={p.instagram} target="_blank" rel="noreferrer">
-            <span className="tarjeta__img"><img src={propuestaPerfil(p.slug)} alt={`Perfil de Instagram de ${w.titulo}`} style={{ aspectRatio: p.perfilRatio }} /></span>
-            <span className="tarjeta__pie"><b>Ver el perfil</b><i><Flecha diagonal size={18} /></i></span>
-          </a>
+    <div className="equipos ficha__equipos">
+      <div className="compu">
+        <div className="compu__tapa"><div className="compu__pantalla">{medio("compu", img, `Web de ${titulo} en computadora`)}</div></div>
+        <div className="compu__base" />
+      </div>
+      <div className="celu"><div className="celu__pantalla">{medio("celu", d.celu, `Web de ${titulo} en celular`)}</div></div>
+    </div>
+  );
+}
+
+const Bloque = ({ b }: { b: AnalisisBloque }) => (
+  <>
+    <h2 className="titulo">{b.titulo}</h2>
+    <p>{b.texto}</p>
+  </>
+);
+
+const Pasos = ({ b }: { b: AnalisisBloque }) => {
+  const pasos = b.pasos ?? b.recorrido;
+  return pasos ? <ol className="ruta">{pasos.map((x) => <li className="aparece" key={x}>{x}</li>)}</ol> : null;
+};
+
+export function ProyectoIndividual({ categoria, proyecto }: { categoria: string; proyecto: string }) {
+  const d = detalleDe(`${categoria}/${proyecto}`);
+  const webs = useWebs(categoria === "propuestas" ? "propuestas" : "clientes");
+  const { abierto, abrir, cerrar } = useTestimonio();
+  const i = webs.findIndex((x) => x.id === `${categoria}/${proyecto}`), w = webs[i];
+  useAparicion(`${categoria}/${proyecto}`);
+  if (!d || !w) return <Navigate to={CATEGORY_META[categoria] ? `/portafolio/${categoria}` : "/portafolio"} replace />;
+  const [primero, segundo, ...resto] = d.bloques, ultimo = resto.length > 1 ? resto.pop() : undefined;
+  const sig = webs.slice(i + 1).concat(webs.slice(0, i)).find((x) => x.ficha && detalleDe(x.ficha));
+  const t = d.testimonio ? TESTIMONIOS.find((x) => x.nombre === d.testimonio!.nombre) : undefined;
+  return (
+    <article className={`ficha${d.clara ? " ficha--clara" : ""}`} style={{ "--tono": d.tono } as React.CSSProperties}>
+      <header className="ficha__portada">
+        <svg className="cabeza__fondo" viewBox="0 0 1440 460" preserveAspectRatio="none" aria-hidden="true"><path d="M960 0H1440V460H770Z" /><path d="M1440 150V460H1235Z" /></svg>
+        <div className="ancho ficha__grilla">
+          <div>
+            <Volver to={`/portafolio/${categoria}`}>{categoria === "propuestas" ? "Propuestas" : "Páginas de clientes"}</Volver>
+            <h1 className="titulo">{w.titulo}</h1>
+            <p className="ficha__rubro">{d.rubro}</p>
+            <p className="ficha__bajada">{d.resumen}</p>
+            {w.link ? <a className="btn btn--blanco" href={w.link} target="_blank" rel="noreferrer">Ver la web<span className="flecha"><Flecha diagonal /></span></a> : <p className="ficha__cerrada">{d.sinLink ?? "Esta web ya no está en línea."}</p>}
+          </div>
+          <Equipos d={d} img={w.img} titulo={w.titulo} />
         </div>
-        <div className="ficha__cuerpo">
-          <h2 className="titulo">El análisis antes de diseñar</h2>
-          {p.bloques.map((b) => (
-            <section className="bloque" key={b.titulo}>
-              <h3>{b.titulo}</h3>
-              <p>{b.texto}</p>
-              {b.pasos && <ol>{b.pasos.map((x) => <li key={x}>{x}</li>)}</ol>}
-              {b.recorrido && <div className="recorrido">{b.recorrido.map((x, i) => <span key={x}>{x}{i < b.recorrido!.length - 1 && <Flecha size={18} />}</span>)}</div>}
-            </section>
-          ))}
-          {p.cierre && <p className="ficha__cierre">{p.cierre}</p>}
-        </div>
-        <div className="ficha__final">
+      </header>
+
+      <section className={`ancho ficha__inicio${d.perfil || d.interiores[0] ? "" : " ficha__inicio--solo"}`}>
+        <div className="sube"><Bloque b={primero} /><Pasos b={primero} /></div>
+        {d.perfil ? (
+          <a className="perfil sube" href={d.perfil.link} target="_blank" rel="noreferrer">
+            <img src={d.perfil.img} alt={`Perfil de Instagram de ${w.titulo}`} style={{ aspectRatio: d.perfil.ratio }} loading="lazy" />
+            <span><b>{d.perfil.usuario}</b>Ver el perfil<Flecha diagonal size={18} /></span>
+          </a>
+        ) : d.interiores[0] && <img className="ficha__foto sube" src={d.interiores[0]} alt={`Sección de la web de ${w.titulo}`} loading="lazy" width={1366} height={768} />}
+      </section>
+
+      {segundo && (
+        <section className="ficha__idea">
+          <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#04245a" d="M0 0h430L0 430z" /><path fill="#0b57d9" d="M1440 130v250L1080 620H860z" /><path fill="#0c3c84" d="M1440 380v240h-360z" /></svg>
+          <div className="ancho sube"><Bloque b={segundo} /><Pasos b={segundo} /></div>
+        </section>
+      )}
+
+      {resto.map((b) => (
+        <section className="ancho ficha__pasos" key={b.titulo}>
+          <div className="sube"><Bloque b={b} /></div>
+          <Pasos b={b} />
+        </section>
+      ))}
+
+      {ultimo && (
+        <section className="ficha__cierre">
+          <div className="ancho">
+            <div className="sube"><Bloque b={ultimo} />{d.cierre && <p>{d.cierre}</p>}<Pasos b={ultimo} /></div>
+            {d.interiores[1] && <img className="ficha__foto sube" src={d.interiores[1]} alt={`Otra sección de la web de ${w.titulo}`} loading="lazy" width={1366} height={768} />}
+          </div>
+        </section>
+      )}
+
+      {t && d.testimonio && (
+        <section className="ancho ficha__voz">
+          <button className="testi__video" aria-label={`Ver el testimonio de ${t.nombre}`} onClick={() => abrir(t)}><img src={t.portada} alt="" width={576} height={720} loading="lazy" /><Play /></button>
+          <div className="sube">
+            <blockquote>{d.testimonio.frase}</blockquote>
+            <p className="ficha__firma"><img src={t.perfil} alt="" width={54} height={54} loading="lazy" /><span><b>{t.nombre}</b>{t.negocio}</span></p>
+          </div>
+          {abierto && <VerTestimonio t={abierto} cerrar={cerrar} />}
+        </section>
+      )}
+
+      <section className="ancho ficha__final">
+        <div>
           <h2 className="titulo">¿Querés una web así para tu marca?</h2>
           <p className="bajada">Te muestro un boceto antes de que inviertas un solo peso.</p>
           <Boton href={LLAMADA}>Quiero mi página</Boton>
         </div>
-      </div>
+        {sig && <Link className="siguiente" to={`/portafolio/${sig.ficha}`}><img src={sig.img} alt="" width={1366} height={768} loading="lazy" /><span><span>Ver {sig.titulo}</span><i><Flecha size={20} /></i></span></Link>}
+      </section>
     </article>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import Ondas from "@/components/Ondas";
-import { Boton, Flecha, LLAMADA, Play, useAparicion } from "@/components/Piezas";
+import { Boton, Flecha, LLAMADA, useAparicion } from "@/components/Piezas";
+import { Play, VerTestimonio, VideoConTapa, useTestimonio } from "@/components/Video";
 import { DESTACADOS, PASOS, TESTIMONIOS, VSL, type Testimonio } from "@/data/inicio";
 
 /** Carrusel de celular y tablet: flechas a los costados que pasan de a una tarjeta. En compu no aparecen. */
@@ -29,7 +30,6 @@ function Carrusel({ fila, tarjeta, children }: { fila: RefObject<HTMLDivElement 
 
 /* ---------- 1 · Presentación ---------- */
 function Hero() {
-  const [viendo, setViendo] = useState(false);
   return (
     <section className="hero">
       <Ondas />
@@ -39,14 +39,7 @@ function Hero() {
           <span className="dos">Webs que convierten.</span>
         </h1>
         <p className="bajada hero__video-texto">En el video me presento, te cuento qué servicios ofrezco, cómo es mi proceso de trabajo y un estimado de precios.</p>
-        {viendo ? (
-          <div className="vsl"><video src={VSL.video} poster={VSL.portada} controls autoPlay playsInline /></div>
-        ) : (
-          <button className="vsl" aria-label="Ver el video de presentación" onClick={() => VSL.video && setViendo(true)}>
-            <img src={VSL.portada} alt="Joel, de NucleoWeb, con seis webs que diseñó" width={1600} height={900} />
-            <Play />
-          </button>
-        )}
+        <VideoConTapa className="vsl" src={VSL.video} tapa={VSL.portada} alt="Joel, de NucleoWeb, con seis webs que diseñó" etiqueta="Ver el video de presentación" />
         <div className="hero__botones">
           <Boton to="/portafolio" tipo="linea">Ver portafolio</Boton>
           <Boton href={LLAMADA}>Quiero mi página</Boton>
@@ -57,20 +50,6 @@ function Hero() {
 }
 
 /* ---------- 2 · Testimonios ---------- */
-/** El testimonio se abre completo, en vertical, para no cortar la imagen ni los subtítulos. */
-function VerTestimonio({ t, cerrar }: { t: Testimonio; cerrar: () => void }) {
-  const caja = useRef<HTMLDialogElement>(null);
-  useEffect(() => { const d = caja.current!; d.showModal(); return () => d.close(); }, []);
-  return (
-    <dialog ref={caja} className="visor" aria-label={`Testimonio de ${t.nombre}`} onCancel={cerrar} onClick={(e) => e.target === e.currentTarget && cerrar()}>
-      <div className="visor__caja">
-        <video src={t.video} poster={t.portada} controls autoPlay playsInline />
-        <button className="visor__cerrar" aria-label="Cerrar" onClick={cerrar}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
-      </div>
-    </dialog>
-  );
-}
-
 function Tarjeta({ t, i, lugar, ver, traer }: { t: Testimonio; i: number; lugar: number; ver: () => void; traer: () => void }) {
   return (
     <div className="giro" data-lugar={lugar} onClickCapture={(e) => { if (lugar && enGiro()) { e.preventDefault(); e.stopPropagation(); traer(); } }}>
@@ -96,7 +75,7 @@ const enGiro = () => window.innerWidth < 900;
 function Testimonios() {
   const total = TESTIMONIOS.length;
   const [centro, setCentro] = useState(1);
-  const [abierto, setAbierto] = useState<Testimonio | null>(null);
+  const { abierto, abrir, cerrar } = useTestimonio();
   const toque = useRef<{ x: number; y: number } | null>(null);
   const girar = (d: number) => setCentro((c) => (c + d + total) % total);
   // 0 = adelante, 1 = atrás a la derecha, -1 = atrás a la izquierda
@@ -119,12 +98,12 @@ function Testimonios() {
             const dx = b.clientX - a.x;
             if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(b.clientY - a.y) * 1.2) girar(dx < 0 ? 1 : -1);
           }}>
-          {TESTIMONIOS.map((t, i) => <Tarjeta key={t.nombre} t={t} i={i} lugar={lugar(i)} ver={() => setAbierto(t)} traer={() => setCentro(i)} />)}
+          {TESTIMONIOS.map((t, i) => <Tarjeta key={t.nombre} t={t} i={i} lugar={lugar(i)} ver={() => abrir(t)} traer={() => setCentro(i)} />)}
         </div>
         <button className="carrusel__flecha carrusel__flecha--izq" aria-label="Testimonio anterior" onClick={() => girar(-1)}><Flecha /></button>
         <button className="carrusel__flecha" aria-label="Testimonio siguiente" onClick={() => girar(1)}><Flecha /></button>
       </div>
-      {abierto && <VerTestimonio t={abierto} cerrar={() => setAbierto(null)} />}
+      {abierto && <VerTestimonio t={abierto} cerrar={cerrar} />}
     </section>
   );
 }

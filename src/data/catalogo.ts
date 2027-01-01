@@ -8,7 +8,7 @@ export const CATEGORIAS: { id: Categoria; nombre: string }[] = [
   { id: "propuestas", nombre: "Propuestas" },
 ];
 
-/** Una web de cualquiera de los tres catálogos. `ficha` = slug de su análisis (solo algunas propuestas). */
+/** Una web de cualquiera de los tres catálogos. `ficha` = dirección de su página dentro del portafolio. */
 export interface Web { id: string; titulo: string; img: string; link: string | null; nueva?: boolean; rubro?: string; ficha?: string; base?: Project }
 interface Editable { titulo?: string; img?: string; link?: string }
 export interface Guardado { version: number; cambios: Record<string, Editable>; nuevos: Record<Categoria, (Required<Editable> & { id: string })[]> }
@@ -19,9 +19,9 @@ const COPIA = "nw-catalogo";
 /** Webs que vienen con la página. El panel no las toca: guarda aparte lo que cambia. */
 const deProyecto = (c: Categoria) => (p: Project): Web => ({ id: `${c}/${p.img.split("/").pop()!.replace(/\.\w+$/, "")}`, titulo: p.title, img: p.img, link: p.link, base: p });
 const BASE: Record<Categoria, Web[]> = {
-  clientes: PROJECTS.clientes.filter((p) => !p.oculto).map(deProyecto("clientes")),
+  clientes: PROJECTS.clientes.filter((p) => !p.oculto).map(deProyecto("clientes")).map((w) => ({ ...w, ficha: w.id })),
   "proyectos-propios": PROJECTS["proyectos-propios"].filter((p) => !p.oculto).map(deProyecto("proyectos-propios")),
-  propuestas: PROPUESTAS.map((p) => ({ id: `propuestas/${p.slug}`, titulo: p.nombre, img: propuestaPortada(p.slug), link: p.web, rubro: p.rubro, ficha: p.directa ? undefined : p.slug })),
+  propuestas: PROPUESTAS.map((p) => ({ id: `propuestas/${p.slug}`, titulo: p.nombre, img: propuestaPortada(p.slug), link: p.web, rubro: p.rubro, ficha: p.directa ? undefined : `propuestas/${p.slug}` })),
 };
 
 let actual: Guardado = VACIO;

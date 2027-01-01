@@ -10,12 +10,6 @@ export const Flecha = ({ diagonal = false, size = 20 }: { diagonal?: boolean; si
   </svg>
 );
 
-export const Play = () => (
-  <span className="play" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.6v14.800a1.300 1.300 0 0 0 2 1.100l11.600-7.400a1.300 1.300 0 0 0 0-2.200L9 3.500a1.300 1.300 0 0 0-2 1.100z" /></svg>
-  </span>
-);
-
 /** Botón de la marca. Con `to` navega dentro de la web; con `href` abre afuera. */
 export function Boton({ to, href, tipo = "", flecha = true, children }: { to?: string; href?: string; tipo?: "" | "blanco" | "linea"; flecha?: boolean; children: ReactNode }) {
   const clase = `btn${tipo ? ` btn--${tipo}` : ""}${flecha || tipo === "linea" ? "" : " btn--liso"}`;

@@ -21,7 +21,13 @@
 .vsl img, .vsl video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 27px; }
 .play { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%; background: #fff; color: var(--cobalto); display: grid; place-items: center; box-shadow: 0 14px 30px -8px rgba(0, 12, 40, 0.55); transition: transform 0.3s var(--suave); }
 .play svg { margin-left: 5px; width: 32px; height: 32px; }
-.vsl:hover .play, .testi__video:hover .play { transform: scale(1.09); }
+@media (hover: hover) { .video__tapa:hover .play, .testi__video:hover .play { transform: scale(1.09); } }
+.video__tapa { position: absolute; inset: 7px; display: block; border-radius: 27px; overflow: hidden; }
+.video__tapa img { height: 100%; }
+.vsl video { display: block; background: var(--noche); }
+.video__carga { position: absolute; inset: 0; margin: auto; width: 58px; height: 58px; border-radius: 50%; border: 5px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; pointer-events: none; animation: video-gira 0.8s linear infinite; }
+@keyframes video-gira { to { transform: rotate(1turn); } }
+.video__sonido { position: absolute; z-index: 2; top: 20px; left: 20px; min-height: 46px; padding: 0 22px; border-radius: 99px; background: #fff; color: var(--noche); font-weight: 700; font-size: 16px; box-shadow: 0 10px 24px -8px rgba(0, 12, 40, 0.6); }
 .hero__botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
 
 /* ---------- 2 · Testimonios ---------- */
